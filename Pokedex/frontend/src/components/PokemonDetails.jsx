@@ -54,6 +54,8 @@ export default function PokemonDetails({
   onClose,
   isFavorite,
   onToggleFavorite,
+  onEdit,
+  onDelete,
 }) {
   const closeButtonRef = useRef(null);
   const extra = useExtraInfo(pokemon.id);
@@ -100,14 +102,36 @@ export default function PokemonDetails({
             )}
           </div>
 
-          <button
-            type="button"
-            className={`tool-btn ${isFavorite ? "active" : ""}`}
-            aria-pressed={isFavorite}
-            onClick={() => onToggleFavorite(pokemon.id)}
-          >
-            {isFavorite ? "★ Favorito" : "☆ Favoritar"}
-          </button>
+          <div className="details-actions">
+            <button
+              type="button"
+              className={`tool-btn ${isFavorite ? "active" : ""}`}
+              aria-pressed={isFavorite}
+              onClick={() => onToggleFavorite(pokemon.id)}
+            >
+              {isFavorite ? "★ Favorito" : "☆ Favoritar"}
+            </button>
+
+            {onEdit && (
+              <button
+                type="button"
+                className="tool-btn"
+                onClick={() => onEdit(pokemon)}
+              >
+                ✏️ Editar
+              </button>
+            )}
+
+            {onDelete && (
+              <button
+                type="button"
+                className="tool-btn"
+                onClick={() => onDelete(pokemon)}
+              >
+                🗑️ Excluir
+              </button>
+            )}
+          </div>
         </div>
 
         <section className="details-stats">

@@ -287,3 +287,11 @@
     font-size: 0.85rem;
   }
 }
+
+/* Acoes (favoritar / editar / excluir) no detalhe */
+.details-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+}

@@ -10,6 +10,7 @@ export default function Toolbar({
   onToggleOnlyFavorites,
   favoritesCount,
   onRandom,
+  onCreate,
   resultCount,
 }) {
   return (
@@ -43,6 +44,10 @@ export default function Toolbar({
 
       <button type="button" className="tool-btn" onClick={onRandom}>
         🎲 Aleatório
+      </button>
+
+      <button type="button" className="tool-btn active" onClick={onCreate}>
+        ➕ Cadastrar
       </button>
 
       <span className="result-count">

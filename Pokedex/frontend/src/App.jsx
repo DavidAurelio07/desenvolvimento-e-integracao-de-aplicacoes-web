@@ -6,25 +6,32 @@ import CompareBar from "./components/CompareBar";
 import ComparisonModal from "./components/ComparisonModal";
 import Header from "./components/Header";
 import PokemonDetails from "./components/PokemonDetails";
+import PokemonForm from "./components/PokemonForm";
 import PokemonList from "./components/PokemonList";
 import TrainersSection from "./components/TrainersSection";
 import useLocalStorage from "./hooks/useLocalStorage";
 import useDeviceScreen from "./hooks/useDeviceScreen";
-import pokedexData from "./data/pokedex-data.json";
+import useFavorites from "./hooks/useFavorites";
+import usePokedex from "./hooks/usePokedex";
+import useTrainers from "./hooks/useTrainers";
 import { getTypeNames, sortPokemon } from "./utils/pokemon";
-
-const { pokemon: allPokemon, trainers } = pokedexData;
-
-const pokemonById = new Map(allPokemon.map((p) => [p.id, p]));
-
-// Tipos que realmente aparecem nos Pokémon, na ordem em que estão no JSON.
-const usedTypes = new Set(allPokemon.flatMap(getTypeNames));
-const availableTypes = pokedexData.types
-    .map((type) => type.name)
-    .filter((name) => usedTypes.has(name));
 
 function App() {
     const { deviceRef, screenRef } = useDeviceScreen();
+
+    // Dados vindos da API (Spring Boot + MongoDB)
+    const {
+        pokemon: allPokemon,
+        types,
+        status,
+        error,
+        createPokemon,
+        updatePokemon,
+        deletePokemon,
+    } = usePokedex();
+    const { trainers } = useTrainers();
+    const { favorites, toggleFavorite } = useFavorites();
+
     const [activeTab, setActiveTab] = useState("pokedex");
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedType, setSelectedType] = useState("");
@@ -35,8 +42,23 @@ function App() {
     const [compareIds, setCompareIds] = useState([]);
     const [isComparing, setIsComparing] = useState(false);
 
+    // Formulário de cadastro/edição: null = fechado; {} = cadastro; {...} = edição
+    const [formPokemon, setFormPokemon] = useState(undefined);
+    const isFormOpen = formPokemon !== undefined;
+
     const listScroll = useRef(0);
     const listFocus = useRef(null);
+
+    const pokemonById = useMemo(
+        () => new Map(allPokemon.map((p) => [p.id, p])),
+        [allPokemon],
+    );
+
+    // Tipos que realmente aparecem nos Pokémon, para o filtro.
+    const availableTypes = useMemo(() => {
+        const used = new Set(allPokemon.flatMap(getTypeNames));
+        return types.map((type) => type.name).filter((name) => used.has(name));
+    }, [allPokemon, types]);
 
     function openPokemon(pokemon) {
         listScroll.current = screenRef.current.querySelector('.screen-content').scrollTop;
@@ -45,7 +67,8 @@ function App() {
     }
 
     useLayoutEffect(() => {
-        const content = screenRef.current.querySelector('.screen-content');
+        const content = screenRef.current?.querySelector('.screen-content');
+        if (!content) return;
         content.scrollTop = selectedPokemon || isComparing ? 0 : listScroll.current;
         if (!selectedPokemon && !isComparing && listFocus.current) {
             const card = [...content.querySelectorAll('.pokemon-card')].find(
@@ -55,12 +78,9 @@ function App() {
         }
     }, [selectedPokemon, isComparing, screenRef]);
 
-    // Estados que ficam salvos no navegador
-    const [favorites, setFavorites] = useLocalStorage("pokedex-favorites", []);
     const [savedTheme, setTheme] = useLocalStorage("pokedex-theme", "light");
     const theme = savedTheme === "dark" ? "dark" : "light";
 
-    // Aplica o tema no <html> (o CSS usa [data-theme="dark"])
     useEffect(() => {
         document.documentElement.dataset.theme = theme;
     }, [theme]);
@@ -87,6 +107,7 @@ function App() {
 
         return sortPokemon(filtered, sortKey, sortDirection);
     }, [
+        allPokemon,
         searchTerm,
         selectedType,
         onlyFavorites,
@@ -94,13 +115,6 @@ function App() {
         sortKey,
         sortDirection,
     ]);
-
-    const toggleFavorite = (id) =>
-        setFavorites((current) =>
-            current.includes(id)
-                ? current.filter((favoriteId) => favoriteId !== id)
-                : [...current, id],
-        );
 
     // Máximo de 2 na comparação: ao escolher um terceiro, o mais antigo sai.
     const toggleCompare = (id) =>
@@ -112,16 +126,37 @@ function App() {
 
     const handleSortKeyChange = (key) => {
         setSortKey(key);
-        // nome e ID começam crescentes; atributos começam do maior para o menor
         setSortDirection(key === "id" || key === "name" ? "asc" : "desc");
     };
 
     const openRandomPokemon = () => {
+        if (allPokemon.length === 0) return;
         const index = Math.floor(Math.random() * allPokemon.length);
         openPokemon(allPokemon[index]);
     };
 
-    const comparedPokemon = compareIds.map((id) => pokemonById.get(id));
+    // ---- CRUD ----
+    const handleFormSubmit = async (payload) => {
+        if (formPokemon && formPokemon.id != null) {
+            const updated = await updatePokemon(formPokemon.id, payload);
+            // mantém o detalhe aberto sincronizado
+            if (selectedPokemon?.id === updated.id) setSelectedPokemon(updated);
+        } else {
+            await createPokemon(payload);
+        }
+    };
+
+    const handleDelete = async (pokemon) => {
+        const ok = window.confirm(`Excluir ${pokemon.name}? Esta ação não pode ser desfeita.`);
+        if (!ok) return;
+        await deletePokemon(pokemon.id);
+        setSelectedPokemon(null);
+        setCompareIds((ids) => ids.filter((id) => id !== pokemon.id));
+    };
+
+    const comparedPokemon = compareIds
+        .map((id) => pokemonById.get(id))
+        .filter(Boolean);
 
     const cardProps = {
         favorites,
@@ -163,15 +198,8 @@ function App() {
                             className={`tab-btn ${activeTab === "pokedex" ? "active" : ""}`}
                             onClick={() => { setIsComparing(false); setSelectedPokemon(null); setActiveTab("pokedex"); }}
                         >
-                            <span
-                                className="tab-short-label"
-                                aria-hidden="true"
-                            >
-                                PKDX
-                            </span>
-                            <span className="tab-full-label" aria-hidden="true">
-                                Pokédex
-                            </span>
+                            <span className="tab-short-label" aria-hidden="true">PKDX</span>
+                            <span className="tab-full-label" aria-hidden="true">Pokédex</span>
                         </button>
                         <button
                             type="button"
@@ -184,15 +212,8 @@ function App() {
                             className={`tab-btn ${activeTab === "trainers" ? "active" : ""}`}
                             onClick={() => { setIsComparing(false); setSelectedPokemon(null); setActiveTab("trainers"); }}
                         >
-                            <span
-                                className="tab-short-label"
-                                aria-hidden="true"
-                            >
-                                TIME
-                            </span>
-                            <span className="tab-full-label" aria-hidden="true">
-                                Treinadores
-                            </span>
+                            <span className="tab-short-label" aria-hidden="true">TIME</span>
+                            <span className="tab-full-label" aria-hidden="true">Treinadores</span>
                         </button>
                     </div>
                 </div>
@@ -203,11 +224,7 @@ function App() {
                         className="main-screen device-main-screen"
                         id="device-screen"
                         role="tabpanel"
-                        aria-labelledby={
-                            activeTab === "pokedex"
-                                ? "pokedex-tab"
-                                : "trainers-tab"
-                        }
+                        aria-labelledby={activeTab === "pokedex" ? "pokedex-tab" : "trainers-tab"}
                         tabIndex={0}
                     >
                         <div
@@ -220,36 +237,40 @@ function App() {
                                 <button
                                     type="button"
                                     className="theme-toggle"
-                                    onClick={() =>
-                                        setTheme(
-                                            theme === "dark" ? "light" : "dark",
-                                        )
-                                    }
-                                    aria-label={
-                                        theme === "dark"
-                                            ? "Ativar tema claro"
-                                            : "Ativar tema escuro"
-                                    }
+                                    onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                                    aria-label={theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro"}
                                 >
-                                    {theme === "dark"
-                                        ? "☀️ Claro"
-                                        : "🌙 Escuro"}
+                                    {theme === "dark" ? "☀️ Claro" : "🌙 Escuro"}
                                 </button>
                             </div>
-                            {isComparing && comparedPokemon.length === 2 ? (
+
+                            {status === "loading" ? (
+                                <div className="api-message">
+                                    <h3>Carregando Pokémon...</h3>
+                                    <p>Buscando os dados na API.</p>
+                                </div>
+                            ) : status === "error" ? (
+                                <div className="api-message">
+                                    <h3>Não foi possível carregar os dados</h3>
+                                    <p>{error}</p>
+                                    <p>Verifique se o backend (Spring Boot) está rodando em {import.meta.env.VITE_API_URL ?? "http://localhost:8080/api"}.</p>
+                                </div>
+                            ) : isComparing && comparedPokemon.length === 2 ? (
                                 <ComparisonModal
                                     a={comparedPokemon[0]}
                                     b={comparedPokemon[1]}
                                     onClose={() => setIsComparing(false)}
                                 />
                             ) : selectedPokemon ? (
-<PokemonDetails
-                    key={selectedPokemon.id}
-                    pokemon={selectedPokemon}
-                    isFavorite={favorites.includes(selectedPokemon.id)}
-                    onToggleFavorite={toggleFavorite}
-                    onClose={() => setSelectedPokemon(null)}
-                />
+                                <PokemonDetails
+                                    key={selectedPokemon.id}
+                                    pokemon={selectedPokemon}
+                                    isFavorite={favorites.includes(selectedPokemon.id)}
+                                    onToggleFavorite={toggleFavorite}
+                                    onEdit={(p) => setFormPokemon(p)}
+                                    onDelete={handleDelete}
+                                    onClose={() => setSelectedPokemon(null)}
+                                />
                             ) : activeTab === "pokedex" ? (
                                 <>
                                     <Header
@@ -260,31 +281,22 @@ function App() {
                                         onTypeSelect={setSelectedType}
                                         toolbarProps={{
                                             sortKey,
-                                            onSortKeyChange:
-                                                handleSortKeyChange,
+                                            onSortKeyChange: handleSortKeyChange,
                                             sortDirection,
                                             onToggleDirection: () =>
-                                                setSortDirection((d) =>
-                                                    d === "asc"
-                                                        ? "desc"
-                                                        : "asc",
-                                                ),
+                                                setSortDirection((d) => (d === "asc" ? "desc" : "asc")),
                                             onlyFavorites,
-                                            onToggleOnlyFavorites: () =>
-                                                setOnlyFavorites((v) => !v),
+                                            onToggleOnlyFavorites: () => setOnlyFavorites((v) => !v),
                                             favoritesCount: favorites.length,
                                             onRandom: openRandomPokemon,
+                                            onCreate: () => setFormPokemon({}),
                                             resultCount: visiblePokemon.length,
                                         }}
                                     />
 
                                     <PokemonList
                                         pokemonData={visiblePokemon}
-                                        emptyTitle={
-                                            noFavorites
-                                                ? "Nenhum favorito ainda"
-                                                : "Nenhum Pokémon encontrado"
-                                        }
+                                        emptyTitle={noFavorites ? "Nenhum favorito ainda" : "Nenhum Pokémon encontrado"}
                                         emptyText={
                                             noFavorites
                                                 ? "Clique na estrela de um Pokémon para favoritá-lo."
@@ -301,7 +313,8 @@ function App() {
                                 />
                             )}
                         </div>
-                        {!isComparing && !selectedPokemon && (
+
+                        {status === "ok" && !isComparing && !selectedPokemon && (
                             <CompareBar
                                 selected={comparedPokemon}
                                 onRemove={toggleCompare}
@@ -318,7 +331,16 @@ function App() {
                 )}
             </div>
 
-
+            {isFormOpen &&
+                createPortal(
+                    <PokemonForm
+                        pokemon={formPokemon.id != null ? formPokemon : undefined}
+                        availableTypes={types}
+                        onSubmit={handleFormSubmit}
+                        onClose={() => setFormPokemon(undefined)}
+                    />,
+                    document.body,
+                )}
         </div>
     );
 }

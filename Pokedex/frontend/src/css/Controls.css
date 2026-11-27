@@ -283,3 +283,20 @@
         font-size: 0.9rem;
     }
 }
+
+/* Mensagens de estado da API (carregando / erro) */
+.api-message {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--text-secondary);
+}
+
+.api-message h3 {
+    margin: 0 0 0.5rem;
+    color: var(--text-primary);
+}
+
+.api-message p {
+    margin: 0.25rem 0;
+    font-size: 0.9rem;
+}
