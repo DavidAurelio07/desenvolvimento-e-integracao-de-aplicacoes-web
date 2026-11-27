@@ -1,10 +1,11 @@
 package com.example.pokedex.service;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 
+import com.example.pokedex.exception.ResourceNotFoundException;
 import com.example.pokedex.model.Pokemon;
 import com.example.pokedex.repository.PokemonRepository;
 
@@ -21,16 +22,17 @@ public class PokemonService {
         return repository.findAll();
     }
 
-    public Optional<Pokemon> findById(Integer id) {
-        return repository.findById(id);
+    public Pokemon findById(Integer id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Pokemon nao encontrado: id " + id));
     }
 
     public List<Pokemon> searchByName(String name) {
         return repository.findByNameContainingIgnoreCase(name);
     }
 
-    public List<Pokemon> findByType(String type) {
-        return repository.findByTypesContainingIgnoreCase(type);
+    public List<Pokemon> findByType(String typeName) {
+        return repository.findByTypes_NameIgnoreCase(typeName);
     }
 
     public Pokemon create(Pokemon pokemon) {
@@ -40,33 +42,26 @@ public class PokemonService {
         return repository.save(pokemon);
     }
 
-    public Optional<Pokemon> update(Integer id, Pokemon data) {
-        return repository.findById(id).map(existing -> {
-            existing.setName(data.getName());
-            existing.setHp(data.getHp());
-            existing.setAttack(data.getAttack());
-            existing.setDefense(data.getDefense());
-            existing.setSpecialAttack(data.getSpecialAttack());
-            existing.setSpecialDefense(data.getSpecialDefense());
-            existing.setSpeed(data.getSpeed());
-            existing.setTypes(data.getTypes());
-            return repository.save(existing);
-        });
+    public Pokemon update(Integer id, Pokemon data) {
+        Pokemon existing = findById(id);
+        existing.setName(data.getName());
+        existing.setStats(data.getStats());
+        existing.setTypes(data.getTypes());
+        return repository.save(existing);
     }
 
-    public boolean delete(Integer id) {
-        if (repository.existsById(id)) {
-            repository.deleteById(id);
-            return true;
+    public void delete(Integer id) {
+        if (!repository.existsById(id)) {
+            throw new ResourceNotFoundException("Pokemon nao encontrado: id " + id);
         }
-        return false;
+        repository.deleteById(id);
     }
 
-    // Gera o próximo id sequencial quando o cliente não informa um
+    // Gera o proximo id sequencial quando o cliente nao informa um
     private Integer nextId() {
         return repository.findAll().stream()
                 .map(Pokemon::getId)
-                .filter(java.util.Objects::nonNull)
+                .filter(Objects::nonNull)
                 .max(Integer::compareTo)
                 .orElse(0) + 1;
     }

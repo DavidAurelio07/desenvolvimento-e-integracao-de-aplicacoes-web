@@ -27,9 +27,9 @@ public class PokemonController {
         this.service = service;
     }
 
-    // GET /api/pokemons           -> lista todos
-    // GET /api/pokemons?name=pika -> busca por nome (desafio opcional)
-    // GET /api/pokemons?type=Fire -> busca por tipo (desafio opcional)
+    // GET /api/pokemons            -> lista todos
+    // GET /api/pokemons?name=pika  -> busca por nome (desafio opcional)
+    // GET /api/pokemons?type=Fire  -> busca por tipo (desafio opcional)
     @GetMapping
     public List<Pokemon> list(@RequestParam(required = false) String name,
                               @RequestParam(required = false) String type) {
@@ -44,10 +44,8 @@ public class PokemonController {
 
     // GET /api/pokemons/{id} -> busca por id
     @GetMapping("/{id}")
-    public ResponseEntity<Pokemon> getById(@PathVariable Integer id) {
-        return service.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public Pokemon getById(@PathVariable Integer id) {
+        return service.findById(id);
     }
 
     // POST /api/pokemons -> cadastra
@@ -59,18 +57,14 @@ public class PokemonController {
 
     // PUT /api/pokemons/{id} -> atualiza
     @PutMapping("/{id}")
-    public ResponseEntity<Pokemon> update(@PathVariable Integer id, @RequestBody Pokemon pokemon) {
-        return service.update(id, pokemon)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public Pokemon update(@PathVariable Integer id, @RequestBody Pokemon pokemon) {
+        return service.update(id, pokemon);
     }
 
     // DELETE /api/pokemons/{id} -> remove
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
-        if (service.delete(id)) {
-            return ResponseEntity.noContent().build();
-        }
-        return ResponseEntity.notFound().build();
+        service.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }

@@ -1,5 +1,8 @@
 HELP.md
 target/
+
+### Variaveis de ambiente (credenciais) ###
+.env
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/

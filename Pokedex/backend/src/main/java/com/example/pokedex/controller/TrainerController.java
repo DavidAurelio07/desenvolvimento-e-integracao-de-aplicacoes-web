@@ -35,10 +35,8 @@ public class TrainerController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Trainer> getById(@PathVariable Integer id) {
-        return service.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public Trainer getById(@PathVariable Integer id) {
+        return service.findById(id);
     }
 
     @PostMapping
@@ -48,17 +46,13 @@ public class TrainerController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Trainer> update(@PathVariable Integer id, @RequestBody Trainer trainer) {
-        return service.update(id, trainer)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public Trainer update(@PathVariable Integer id, @RequestBody Trainer trainer) {
+        return service.update(id, trainer);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
-        if (service.delete(id)) {
-            return ResponseEntity.noContent().build();
-        }
-        return ResponseEntity.notFound().build();
+        service.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }

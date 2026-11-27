@@ -1,10 +1,11 @@
 package com.example.pokedex.service;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 
+import com.example.pokedex.exception.ResourceNotFoundException;
 import com.example.pokedex.model.Trainer;
 import com.example.pokedex.repository.TrainerRepository;
 
@@ -21,8 +22,9 @@ public class TrainerService {
         return repository.findAll();
     }
 
-    public Optional<Trainer> findById(Integer id) {
-        return repository.findById(id);
+    public Trainer findById(Integer id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Treinador nao encontrado: id " + id));
     }
 
     public Trainer create(Trainer trainer) {
@@ -32,27 +34,25 @@ public class TrainerService {
         return repository.save(trainer);
     }
 
-    public Optional<Trainer> update(Integer id, Trainer data) {
-        return repository.findById(id).map(existing -> {
-            existing.setName(data.getName());
-            existing.setBadges(data.getBadges());
-            existing.setPokemonIds(data.getPokemonIds());
-            return repository.save(existing);
-        });
+    public Trainer update(Integer id, Trainer data) {
+        Trainer existing = findById(id);
+        existing.setName(data.getName());
+        existing.setBadges(data.getBadges());
+        existing.setPokemonIds(data.getPokemonIds());
+        return repository.save(existing);
     }
 
-    public boolean delete(Integer id) {
-        if (repository.existsById(id)) {
-            repository.deleteById(id);
-            return true;
+    public void delete(Integer id) {
+        if (!repository.existsById(id)) {
+            throw new ResourceNotFoundException("Treinador nao encontrado: id " + id);
         }
-        return false;
+        repository.deleteById(id);
     }
 
     private Integer nextId() {
         return repository.findAll().stream()
                 .map(Trainer::getId)
-                .filter(java.util.Objects::nonNull)
+                .filter(Objects::nonNull)
                 .max(Integer::compareTo)
                 .orElse(0) + 1;
     }

@@ -1,0 +1,89 @@
+### Pokedex API - exemplos de requisicoes
+### Use com a extensao "REST Client" do VS Code ou Thunder Client.
+
+@host = http://localhost:8080
+
+### Lista todos os pokemons
+GET {{host}}/api/pokemons
+
+### Busca um pokemon por id
+GET {{host}}/api/pokemons/25
+
+### Busca por nome (desafio opcional)
+GET {{host}}/api/pokemons?name=char
+
+### Busca por tipo (desafio opcional)
+GET {{host}}/api/pokemons?type=Fire
+
+### Cadastra um pokemon
+POST {{host}}/api/pokemons
+Content-Type: application/json
+
+{
+  "name": "Missingno",
+  "stats": {
+    "hp": 33,
+    "attack": 136,
+    "defense": 0,
+    "specialAttack": 6,
+    "specialDefense": 6,
+    "speed": 29
+  },
+  "types": [
+    { "id": 1, "name": "Normal" }
+  ]
+}
+
+### Atualiza um pokemon
+PUT {{host}}/api/pokemons/25
+Content-Type: application/json
+
+{
+  "name": "Pikachu",
+  "stats": {
+    "hp": 35,
+    "attack": 55,
+    "defense": 40,
+    "specialAttack": 50,
+    "specialDefense": 50,
+    "speed": 90
+  },
+  "types": [
+    { "id": 5, "name": "Electric" }
+  ]
+}
+
+### Remove um pokemon
+DELETE {{host}}/api/pokemons/152
+
+### Lista todos os tipos
+GET {{host}}/api/types
+
+### Lista todos os treinadores (desafio opcional)
+GET {{host}}/api/trainers
+
+### Busca um treinador por id
+GET {{host}}/api/trainers/1
+
+### Cadastra um treinador
+POST {{host}}/api/trainers
+Content-Type: application/json
+
+{
+  "name": "Red",
+  "badges": 8,
+  "pokemonIds": [25, 6, 9, 3]
+}
+
+### Atualiza um treinador
+PUT {{host}}/api/trainers/1
+Content-Type: application/json
+
+{
+  "name": "Ash",
+  "badges": 9,
+  "pokemonIds": [25, 3, 6, 9, 131, 143]
+}
+
+### Remove um treinador
+DELETE {{host}}/api/trainers/13
