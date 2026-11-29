@@ -6,9 +6,11 @@ import java.util.List;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 /**
- * Documento da colecao "pokemons".
- * Atributos ficam embutidos em {@link Stats} e os tipos em uma lista de {@link TypeRef}.
+ * Documento da coleção "pokemons". Os registros importados guardam os IDs dos tipos.
+ * A API apresenta os tipos como objetos com ID e nome.
  */
 @Document(collection = "pokemons")
 public class Pokemon {
@@ -19,6 +21,7 @@ public class Pokemon {
     private String name;
     private Stats stats = new Stats();
     private List<TypeRef> types = new ArrayList<>();
+    private List<Integer> typeIds = List.of();
 
     public Pokemon() {
     }
@@ -60,5 +63,14 @@ public class Pokemon {
 
     public void setTypes(List<TypeRef> types) {
         this.types = types != null ? types : new ArrayList<>();
+    }
+
+    @JsonIgnore
+    public List<Integer> getTypeIds() {
+        return typeIds;
+    }
+
+    public void setTypeIds(List<Integer> typeIds) {
+        this.typeIds = typeIds != null ? typeIds : List.of();
     }
 }

@@ -11,6 +11,5 @@ public interface PokemonRepository extends MongoRepository<Pokemon, Integer> {
     // Busca por nome (ignora maiusculas/minusculas) - desafio opcional
     List<Pokemon> findByNameContainingIgnoreCase(String name);
 
-    // Busca por nome do tipo embutido (types.name) - desafio opcional
-    List<Pokemon> findByTypes_NameIgnoreCase(String typeName);
+    List<Pokemon> findByTypeIdsInOrTypes_NameIgnoreCase(List<Integer> typeIds, String typeName);
 }

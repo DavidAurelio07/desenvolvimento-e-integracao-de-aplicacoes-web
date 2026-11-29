@@ -1,6 +1,7 @@
 package com.example.pokedex.seed;
 
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import com.example.pokedex.repository.PokemonRepository;
@@ -9,10 +10,10 @@ import com.example.pokedex.repository.TrainerRepository;
 import com.example.pokedex.seed.SqlScriptParser.ParsedData;
 
 /**
- * Popula o MongoDB a partir do Script_Pokedex.sql na primeira execucao,
- * quando as colecoes ainda estao vazias.
+ * Popula coleções vazias a partir do Script_Pokedex.sql quando habilitado.
  */
 @Component
+@ConditionalOnProperty(name = "pokedex.seed.enabled", havingValue = "true")
 public class DatabaseSeeder implements CommandLineRunner {
 
     private static final String SQL_LOCATION = "data/Script_Pokedex.sql";
