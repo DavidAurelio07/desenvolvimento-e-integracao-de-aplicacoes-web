@@ -1,0 +1,139 @@
+/* ============================================================
+   Cabeçalho e controles em estilo retrô (redesign A + B)
+   Combina com as cartas: fonte pixel, bordas sólidas, cor por tipo.
+   ============================================================ */
+
+/* ----- Título ----- */
+.header-title h1 {
+    font-family: var(--font-pixel);
+    font-size: 1.5rem !important;
+    letter-spacing: 1px;
+    text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.header-title p {
+    font-family: var(--font-screen);
+    font-size: 1.25rem;
+    letter-spacing: 0.5px;
+}
+
+.header-icon {
+    font-size: 1.4rem;
+    filter: drop-shadow(0 0 6px rgba(213, 169, 27, 0.7));
+}
+
+/* ----- Busca estilo visor ----- */
+.search-input {
+    font-family: var(--font-screen);
+    font-size: 1.2rem !important;
+    max-width: none;
+    border-width: 3px !important;
+    border-radius: 6px !important;
+    background: var(--screen-bg) !important;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.search-input::placeholder {
+    font-family: var(--font-screen);
+    font-size: 1.1rem;
+}
+
+/* ----- Chips de tipo coloridos ----- */
+.filter-btn {
+    font-family: var(--font-pixel);
+    font-size: 8px !important;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    padding: 8px 10px !important;
+    border-radius: 4px !important;
+    border: 2px solid rgba(0, 0, 0, 0.4) !important;
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+    transition:
+        transform 0.1s ease,
+        background 0.15s ease,
+        color 0.15s ease;
+}
+
+.filter-btn:hover {
+    transform: translateY(-2px);
+}
+
+/* Estado inativo: moldura tênue na cor do tipo */
+.filter-btn:not(.active):not(.filter-all) {
+    color: var(--text-primary);
+    background: color-mix(in srgb, var(--chip-color) 16%, var(--surface));
+    border-color: color-mix(in srgb, var(--chip-color) 55%, transparent) !important;
+}
+
+/* Estado ativo: acende na cor do tipo */
+.filter-btn.active:not(.filter-all) {
+    color: #fff;
+    background: var(--chip-color);
+    border-color: rgba(0, 0, 0, 0.45) !important;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+
+/* "Todos" no vermelho Pokédex */
+.filter-all {
+    color: var(--text-primary);
+    background: var(--surface);
+}
+
+.filter-all.active {
+    color: #fff;
+    background: var(--accent-solid);
+    border-color: rgba(0, 0, 0, 0.45) !important;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+
+/* ----- Barra de ferramentas ----- */
+.toolbar label {
+    font-family: var(--font-pixel);
+    font-size: 8px !important;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+}
+
+.toolbar select {
+    font-family: var(--font-screen);
+    font-size: 1rem !important;
+    border-width: 2px !important;
+    border-radius: 6px !important;
+}
+
+.tool-btn {
+    font-family: var(--font-pixel);
+    font-size: 8px !important;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    border-width: 2px !important;
+    border-radius: 6px !important;
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+    transition: transform 0.1s ease;
+}
+
+.tool-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+.result-count {
+    font-family: var(--font-pixel);
+    font-size: 8px !important;
+    letter-spacing: 0.3px;
+    color: var(--text-muted);
+}
+
+/* ----- Botão de tema ----- */
+.theme-toggle {
+    font-family: var(--font-pixel);
+    font-size: 8px !important;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    border-radius: 6px !important;
+}
+
+@media (max-width: 600px) {
+    .header-title h1 {
+        font-size: 1.1rem !important;
+    }
+}

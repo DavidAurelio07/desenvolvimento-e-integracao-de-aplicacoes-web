@@ -1,3 +1,4 @@
+import "../css/HeaderRetro.css";
 import SearchBar from "./SearchBar";
 import Filters from "./Filters";
 import Toolbar from "./Toolbar";

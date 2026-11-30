@@ -1,10 +1,12 @@
 import "../css/Card.css";
+import "../css/CardTCG.css";
 import {
   STATS,
   formatId,
   getImage,
   getTypeNames,
   handleImageError,
+  typeColorVars,
 } from "../utils/pokemon";
 import TypeBadge from "./TypeBadge";
 
@@ -24,7 +26,8 @@ export default function PokemonCard({
 
   return (
     <article
-      className="pokemon-card"
+      className="pokemon-card card-tcg"
+      style={typeColorVars(pokemon)}
       tabIndex={0}
       aria-label={`Ver detalhes de ${pokemon.name}`}
       onClick={open}

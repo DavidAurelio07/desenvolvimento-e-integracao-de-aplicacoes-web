@@ -25,6 +25,42 @@ export const getTypeNames = (pokemon) =>
 
 export const typeClass = (typeName) => `type-${typeName.toLowerCase()}`;
 
+// Cor base de cada tipo (usada para tingir a "carta" do Pokémon).
+export const TYPE_COLORS = {
+  Normal: "#8b929a",
+  Fire: "#e66b35",
+  Water: "#3986d7",
+  Electric: "#d5a91b",
+  Grass: "#39965a",
+  Ice: "#62b8c5",
+  Fighting: "#b94343",
+  Poison: "#9452a8",
+  Ground: "#b58a45",
+  Flying: "#7c83c8",
+  Psychic: "#d65d91",
+  Bug: "#829b35",
+  Rock: "#9a8752",
+  Ghost: "#66558e",
+  Dragon: "#6550bd",
+  Dark: "#51464a",
+  Steel: "#718b9c",
+  Fairy: "#d58ab4",
+};
+
+const DEFAULT_TYPE_COLOR = "#64748b";
+
+export const typeColor = (typeName) =>
+  TYPE_COLORS[typeName] ?? DEFAULT_TYPE_COLOR;
+
+// Retorna as CSS custom properties com as cores dos tipos de um Pokémon,
+// para a carta puxar a moldura (um tipo = cor única; dois = degradê).
+export function typeColorVars(pokemon) {
+  const names = getTypeNames(pokemon);
+  const first = typeColor(names[0]);
+  const second = typeColor(names[1] ?? names[0]);
+  return { "--type-color-1": first, "--type-color-2": second };
+}
+
 export const formatId = (id) => `#${String(id).padStart(3, "0")}`;
 
 export const getTotal = (pokemon) =>

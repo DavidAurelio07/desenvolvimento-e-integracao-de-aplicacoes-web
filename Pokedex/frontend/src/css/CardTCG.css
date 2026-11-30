@@ -1,0 +1,162 @@
+/* ============================================================
+   Carta estilo Pokédex / TCG (redesign A + B)
+   - Moldura tingida pela cor do tipo (--type-color-1 / --type-color-2)
+   - Fonte pixel nos nomes, números e tipos
+   - Tipo duplo = degradê entre as duas cores
+   ============================================================ */
+
+.card-tcg {
+    --tcg-frame: linear-gradient(
+        160deg,
+        var(--type-color-1, #64748b),
+        var(--type-color-2, var(--type-color-1, #64748b))
+    );
+
+    position: relative;
+    padding: 6px !important;
+    border: none !important;
+    border-radius: 10px !important;
+    background: var(--tcg-frame) !important;
+    box-shadow:
+        0 0 0 2px rgba(0, 0, 0, 0.35),
+        0 8px 16px rgba(0, 0, 0, 0.3);
+    transition:
+        transform 0.18s ease,
+        box-shadow 0.18s ease;
+}
+
+/* Miolo da carta (onde fica a arte, nome e stats) */
+.card-tcg::after {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border-radius: 6px;
+    background: var(--screen-bg);
+    z-index: 0;
+}
+
+/* Todo o conteúdo fica acima do miolo */
+.card-tcg > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* Painel interno real: empurra o conteúdo pra dentro da moldura */
+.card-tcg {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.card-tcg .card-top,
+.card-tcg .pokemon-card-types,
+.card-tcg .card-stats,
+.card-tcg .card-footer {
+    width: calc(100% - 20px);
+    margin-left: 10px;
+    margin-right: 10px;
+}
+
+.card-tcg .card-top {
+    margin-top: 8px;
+}
+
+/* Faixa de arte com leve brilho da cor do tipo */
+.card-tcg .pokemon-image {
+    width: calc(100% - 20px) !important;
+    max-width: none !important;
+    background:
+        radial-gradient(
+            circle at 50% 42%,
+            color-mix(in srgb, var(--type-color-1) 35%, transparent),
+            transparent 65%
+        );
+    border-radius: 6px;
+    filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.35));
+}
+
+/* Número de coleção estilo carta */
+.card-tcg .pokemon-card-number {
+    font-family: "Press Start 2P", monospace;
+    font-size: 9px !important;
+    color: var(--type-color-1) !important;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* Nome em fonte pixel */
+.card-tcg h3 {
+    font-family: "Press Start 2P", monospace;
+    font-size: 11px !important;
+    line-height: 1.5;
+    letter-spacing: 0.3px;
+    text-transform: none !important;
+    color: var(--text-primary) !important;
+    margin: 6px 0 8px !important;
+}
+
+/* Botão de favorito dentro da carta */
+.card-tcg .fav-btn {
+    font-size: 18px;
+}
+
+/* Badges de tipo mais chapados e "selados" */
+.card-tcg .type-badge {
+    font-family: "Press Start 2P", monospace;
+    font-size: 7px !important;
+    letter-spacing: 0.3px;
+    padding: 6px 8px !important;
+    border-radius: 4px !important;
+    border: 2px solid rgba(0, 0, 0, 0.35);
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+    text-transform: uppercase;
+}
+
+/* Stats com cara de placar */
+.card-tcg .card-stats {
+    gap: 4px;
+    margin-top: 10px;
+}
+
+.card-tcg .card-stat {
+    background: color-mix(in srgb, var(--type-color-1) 14%, var(--surface-subtle));
+    border: 1px solid color-mix(in srgb, var(--type-color-1) 30%, transparent);
+    border-radius: 4px;
+}
+
+.card-tcg .card-stat dt {
+    font-family: "Press Start 2P", monospace;
+    font-size: 6px !important;
+    color: var(--type-color-1) !important;
+}
+
+.card-tcg .card-stat dd {
+    font-family: "VT323", monospace;
+    font-size: 18px !important;
+    line-height: 1;
+}
+
+.card-tcg .card-footer {
+    border-top: 1px dashed color-mix(in srgb, var(--type-color-1) 45%, transparent) !important;
+    margin-bottom: 8px;
+}
+
+.card-tcg .pokemon-card-action {
+    font-family: "Press Start 2P", monospace;
+    font-size: 6px !important;
+    letter-spacing: 0.5px;
+    color: var(--type-color-1) !important;
+}
+
+/* Hover: a carta "levanta" e ganha brilho holográfico */
+.card-tcg:hover {
+    transform: translateY(-6px) !important;
+    box-shadow:
+        0 0 0 2px rgba(255, 255, 255, 0.4),
+        0 0 22px color-mix(in srgb, var(--type-color-1) 55%, transparent),
+        0 14px 24px rgba(0, 0, 0, 0.4) !important;
+}
+
+.card-tcg:hover .pokemon-image {
+    transform: scale(1.06);
+}
