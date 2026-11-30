@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "./css/Controls.css";
 import "./css/DeviceFrame.css";
+import "./css/RetroExtras.css";
 import CompareBar from "./components/CompareBar";
 import ComparisonModal from "./components/ComparisonModal";
 import Header from "./components/Header";
@@ -198,8 +199,8 @@ function App() {
                             className={`tab-btn ${activeTab === "pokedex" ? "active" : ""}`}
                             onClick={() => { setIsComparing(false); setSelectedPokemon(null); setActiveTab("pokedex"); }}
                         >
-                            <span className="tab-short-label" aria-hidden="true">PKDX</span>
-                            <span className="tab-full-label" aria-hidden="true">Pokédex</span>
+                            <span className="tab-short-label" aria-hidden="true">PKMN</span>
+                            <span className="tab-full-label" aria-hidden="true">Pokémons</span>
                         </button>
                         <button
                             type="button"

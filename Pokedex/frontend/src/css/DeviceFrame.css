@@ -193,8 +193,12 @@ body:has(.pokedex-device) {
     border: 0;
     border-radius: 10px;
     box-shadow: none;
-    font-size: clamp(9px, 0.8vw, 12px);
-    letter-spacing: 0.04em;
+    font-family: var(--font-pixel);
+    font-size: clamp(5px, 0.55vw, 8px);
+    letter-spacing: 0;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
 }
 
 .device-tabs .tab-btn.active {
@@ -211,12 +215,23 @@ body:has(.pokedex-device) {
     background: rgba(15, 23, 42, 0.1);
 }
 
+/* Na moldura (espaço estreito) o texto completo em fonte pixel nao cabe:
+   mostra o rotulo completo so em telas largas; nas demais, o curto. */
 .device-tabs .tab-short-label {
     display: none;
 }
 
 .device-tabs .tab-full-label {
     display: inline;
+}
+
+@container (max-width: 760px) {
+    .device-tabs .tab-short-label {
+        display: inline;
+    }
+    .device-tabs .tab-full-label {
+        display: none;
+    }
 }
 
 @container (max-width: 540px) {

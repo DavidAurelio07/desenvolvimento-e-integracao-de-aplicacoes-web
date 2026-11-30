@@ -1,0 +1,204 @@
+/* ============================================================
+   Estilo retrô/TCG aplicado às demais telas:
+   detalhes do Pokémon, comparação, treinadores e formulário.
+   ============================================================ */
+
+/* ---------- Detalhes do Pokémon ---------- */
+.pokemon-details .details-number {
+    font-family: var(--font-pixel);
+    font-size: 10px;
+    color: var(--accent);
+}
+
+.pokemon-details .details-name {
+    font-family: var(--font-pixel);
+    font-size: 1.1rem !important;
+    letter-spacing: 0.5px;
+    text-transform: none !important;
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+.pokemon-details .details-stats h3,
+.pokemon-details .details-extra h3 {
+    font-family: var(--font-pixel);
+    font-size: 11px !important;
+    letter-spacing: 0.3px;
+}
+
+.pokemon-details .stat-row {
+    font-family: var(--font-screen);
+    font-size: 1.1rem;
+}
+
+.pokemon-details .stat-value {
+    font-family: var(--font-screen);
+    font-size: 1.3rem;
+}
+
+.pokemon-details .total-stats {
+    font-family: var(--font-pixel);
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.pokemon-details .extra-grid dt {
+    font-family: var(--font-pixel);
+    font-size: 7px !important;
+    color: var(--accent);
+}
+
+.pokemon-details .extra-grid dd {
+    font-family: var(--font-screen);
+    font-size: 1.15rem;
+}
+
+.pokemon-details .extra-grid > div {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+
+/* Badges de tipo também no estilo pixel (detalhes e comparação) */
+.details-types .type-badge,
+.compare-modal .type-badge {
+    font-family: var(--font-pixel);
+    font-size: 7px !important;
+    letter-spacing: 0.3px;
+    padding: 6px 8px !important;
+    border-radius: 4px !important;
+    border: 2px solid rgba(0, 0, 0, 0.35);
+    text-transform: uppercase;
+}
+
+/* Botões de ação (voltar / favoritar / editar / excluir) */
+.pokemon-details .tool-btn,
+.pokemon-details .details-back {
+    font-family: var(--font-pixel);
+    font-size: 8px !important;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    border-width: 2px !important;
+    border-radius: 6px !important;
+}
+
+/* ---------- Comparação ---------- */
+.compare-modal .compare-head h3 {
+    font-family: var(--font-pixel);
+    font-size: 0.8rem !important;
+    text-transform: none !important;
+}
+
+.compare-modal .compare-label {
+    font-family: var(--font-pixel);
+    font-size: 7px !important;
+    letter-spacing: 0.2px;
+}
+
+.compare-modal .compare-value {
+    font-family: var(--font-screen);
+    font-size: 1.25rem !important;
+}
+
+.compare-modal .compare-summary {
+    font-family: var(--font-pixel);
+    font-size: 9px !important;
+    line-height: 1.6;
+}
+
+/* ---------- Treinadores ---------- */
+.section-eyebrow {
+    font-family: var(--font-pixel);
+    font-size: 7px !important;
+    letter-spacing: 1px !important;
+}
+
+.trainers-heading h2 {
+    font-family: var(--font-pixel);
+    font-size: 1.1rem !important;
+    letter-spacing: 0.5px !important;
+    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+.trainer-count {
+    font-family: var(--font-pixel);
+    font-size: 7px !important;
+    letter-spacing: 0.4px !important;
+    border-width: 2px !important;
+    border-radius: 6px !important;
+}
+
+.trainer-card {
+    border-width: 2px !important;
+    border-radius: 8px !important;
+}
+
+.trainer-avatar {
+    font-family: var(--font-pixel);
+    font-size: 16px !important;
+    border-radius: 6px !important;
+}
+
+.trainer-label {
+    font-family: var(--font-pixel);
+    font-size: 7px !important;
+    letter-spacing: 0.6px !important;
+}
+
+.trainer-name-area h3 {
+    font-family: var(--font-pixel);
+    font-size: 0.85rem !important;
+}
+
+.team-heading h4 {
+    font-family: var(--font-pixel);
+    font-size: 9px !important;
+    letter-spacing: 0.3px;
+}
+
+.trainer-badge-info .badge-number {
+    font-family: var(--font-screen);
+    font-size: 1.8rem !important;
+}
+
+.trainer-badge-info .badge-description {
+    font-family: var(--font-pixel);
+    font-size: 6px !important;
+    letter-spacing: 0.3px;
+}
+
+/* ---------- Formulário de cadastro/edição ---------- */
+.pokemon-form .form-header h2 {
+    font-family: var(--font-pixel);
+    font-size: 0.85rem;
+    letter-spacing: 0.3px;
+}
+
+.pokemon-form legend {
+    font-family: var(--font-pixel);
+    font-size: 9px;
+    letter-spacing: 0.3px;
+}
+
+.pokemon-form .form-field span {
+    font-family: var(--font-pixel);
+    font-size: 7px;
+    letter-spacing: 0.2px;
+    text-transform: uppercase;
+}
+
+.pokemon-form input {
+    font-family: var(--font-screen);
+    font-size: 1.1rem !important;
+}
+
+.pokemon-form .form-type-option {
+    font-family: var(--font-screen);
+    font-size: 1.05rem;
+}
+
+.pokemon-form .tool-btn {
+    font-family: var(--font-pixel);
+    font-size: 8px !important;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    border-radius: 6px !important;
+}
