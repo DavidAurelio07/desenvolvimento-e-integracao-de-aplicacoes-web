@@ -1,6 +1,11 @@
 # Pokédex — Full Stack (React + Spring Boot + MongoDB)
 
-Atividade 04. Evolução da Pokédex da Atividade 03 (React + Vite): os dados deixam de vir do arquivo `pokedex-data.json` e passam a ser servidos por uma **API REST em Spring Boot**, com **MongoDB** como banco.
+Atividade 04 (em dupla). Evolução da Pokédex da Atividade 03 (React + Vite): os dados deixam de vir do arquivo `pokedex-data.json` e passam a ser servidos por uma **API REST em Spring Boot**, com **MongoDB** como banco.
+
+## Integrantes
+
+- David Aurélio
+- Davi Sollar
 
 ```
 Script_Pokedex.sql  ->  MongoDB  ->  Spring Boot REST API  ->  React + Vite
