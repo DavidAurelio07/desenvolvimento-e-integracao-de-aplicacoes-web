@@ -8,9 +8,11 @@ import com.example.sistema_matriculas.model.Disciplina;
 import com.example.sistema_matriculas.model.Matricula;
 import com.example.sistema_matriculas.model.Semestre;
 import com.example.sistema_matriculas.model.enums.StatusDisciplina;
+import com.example.sistema_matriculas.model.PeriodoMatricula;
 import com.example.sistema_matriculas.repository.AlunoRepository;
 import com.example.sistema_matriculas.repository.DisciplinaRepository;
 import com.example.sistema_matriculas.repository.MatriculaRepository;
+import com.example.sistema_matriculas.repository.PeriodoMatriculaRepository;
 import com.example.sistema_matriculas.repository.SemestreRepository;
 import com.example.sistema_matriculas.service.MatriculaService;
 import com.example.sistema_matriculas.service.RegraNegocioException;
@@ -37,6 +39,7 @@ public class MatriculaController {
     private final MatriculaRepository matriculaRepository;
     private final DisciplinaRepository disciplinaRepository;
     private final SemestreRepository semestreRepository;
+    private final PeriodoMatriculaRepository periodoMatriculaRepository;
     private final AlunoRepository alunoRepository;
 
     public MatriculaController(
@@ -44,12 +47,28 @@ public class MatriculaController {
             MatriculaRepository matriculaRepository,
             DisciplinaRepository disciplinaRepository,
             SemestreRepository semestreRepository,
+            PeriodoMatriculaRepository periodoMatriculaRepository,
             AlunoRepository alunoRepository) {
         this.matriculaService = matriculaService;
         this.matriculaRepository = matriculaRepository;
         this.disciplinaRepository = disciplinaRepository;
         this.semestreRepository = semestreRepository;
+        this.periodoMatriculaRepository = periodoMatriculaRepository;
         this.alunoRepository = alunoRepository;
+    }
+
+    /**
+     * Retorna o semestre cujo periodo de matriculas esta aberto, para o aluno
+     * saber em qual semestre realizar as matriculas.
+     */
+    @GetMapping("/semestre-atual")
+    public ResponseEntity<Semestre> semestreAtual() {
+        return periodoMatriculaRepository.findAll().stream()
+                .filter(PeriodoMatricula::estaAberto)
+                .map(PeriodoMatricula::getSemestre)
+                .findFirst()
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     @GetMapping("/disciplinas")
