@@ -1,111 +1,286 @@
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  --azul: #1d4ed8;
+  --azul-escuro: #1e3a8a;
+  --cinza-bg: #f1f5f9;
+  --cinza-borda: #e2e8f0;
+  --texto: #0f172a;
+  --verde: #16a34a;
+  --vermelho: #dc2626;
+  font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  color: var(--texto);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  background: var(--cinza-bg);
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem 0.9rem;
+  background: var(--azul);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+button:hover {
+  background: var(--azul-escuro);
+}
+
+button:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--cinza-borda);
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+label input,
+label select {
+  margin-top: 0.25rem;
+  font-weight: 400;
+}
+
+/* ===== Login ===== */
+.login-container {
+  min-height: 100vh;
   display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+.login-card {
+  background: #fff;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+  width: 340px;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
+.login-card h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.3rem;
+  color: var(--azul-escuro);
+}
+
+.login-sub {
+  margin: 0 0 1.5rem;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.login-card button {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.dica {
+  margin-top: 1.25rem;
+  font-size: 0.75rem;
+  color: #64748b;
+  text-align: center;
+}
+
+.dica code {
+  background: var(--cinza-bg);
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
+}
+
+/* ===== Layout ===== */
+.topbar {
+  background: var(--azul-escuro);
+  color: #fff;
+  padding: 1rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.subtitulo {
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+.usuario-box {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.9rem;
+}
+
+.btn-sair {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.btn-sair:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.conteudo {
+  max-width: 1000px;
+  margin: 1.5rem auto;
+  padding: 0 1rem;
+}
+
+/* ===== Paineis ===== */
+.painel {
+  background: #fff;
+  border: 1px solid var(--cinza-borda);
+  border-radius: 10px;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.painel h2 {
+  margin-top: 0;
+  font-size: 1.05rem;
+  color: var(--azul-escuro);
+}
+
+.colunas {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 1.25rem;
+}
+
+.grid-admin {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+}
+
+@media (max-width: 720px) {
+  .colunas {
+    grid-template-columns: 1fr;
   }
 }
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
+
+/* ===== Tabela ===== */
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
 }
-p {
+
+.tabela th,
+.tabela td {
+  text-align: left;
+  padding: 0.55rem 0.5rem;
+  border-bottom: 1px solid var(--cinza-borda);
+}
+
+.tabela th {
+  color: #64748b;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+}
+
+/* ===== Listas ===== */
+.lista-selecao {
+  list-style: none;
+  padding: 0;
   margin: 0;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+.lista-selecao li {
+  margin-bottom: 0.4rem;
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+.lista-selecao button {
+  width: 100%;
+  text-align: left;
+  background: var(--cinza-bg);
+  color: var(--texto);
+}
+
+.lista-selecao button.selecionado,
+.lista-selecao button:hover {
+  background: var(--azul);
+  color: #fff;
+}
+
+.lista-simples {
+  margin: 1rem 0 0;
+  padding-left: 1.2rem;
+  font-size: 0.88rem;
+  color: #475569;
+}
+
+.lista-simples li {
+  margin-bottom: 0.3rem;
+}
+
+/* ===== Tags e avisos ===== */
+.tag {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.tag.ativa {
+  background: #dcfce7;
+  color: var(--verde);
+}
+
+.tag.cancelada {
+  background: #fee2e2;
+  color: var(--vermelho);
+}
+
+.btn-perigo {
+  background: var(--vermelho);
+}
+
+.btn-perigo:hover {
+  background: #991b1b;
+}
+
+.btn-inline {
+  margin-left: 0.5rem;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.75rem;
+}
+
+.aviso-ok {
+  background: #dcfce7;
+  color: #166534;
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+.erro {
+  background: #fee2e2;
+  color: #991b1b;
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
 }
