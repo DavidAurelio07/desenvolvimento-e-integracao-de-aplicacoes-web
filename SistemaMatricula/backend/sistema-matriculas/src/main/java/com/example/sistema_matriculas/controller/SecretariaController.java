@@ -1,0 +1,157 @@
+package com.example.sistema_matriculas.controller;
+
+import com.example.sistema_matriculas.dto.CursoRequest;
+import com.example.sistema_matriculas.dto.DisciplinaRequest;
+import com.example.sistema_matriculas.dto.DisciplinaResponse;
+import com.example.sistema_matriculas.dto.PeriodoRequest;
+import com.example.sistema_matriculas.dto.SemestreRequest;
+import com.example.sistema_matriculas.model.Curso;
+import com.example.sistema_matriculas.model.Disciplina;
+import com.example.sistema_matriculas.model.PeriodoMatricula;
+import com.example.sistema_matriculas.model.Professor;
+import com.example.sistema_matriculas.model.Semestre;
+import com.example.sistema_matriculas.model.enums.TipoDisciplina;
+import com.example.sistema_matriculas.repository.CursoRepository;
+import com.example.sistema_matriculas.repository.DisciplinaRepository;
+import com.example.sistema_matriculas.repository.PeriodoMatriculaRepository;
+import com.example.sistema_matriculas.repository.ProfessorRepository;
+import com.example.sistema_matriculas.repository.SemestreRepository;
+import com.example.sistema_matriculas.service.MatriculaService;
+import com.example.sistema_matriculas.service.RegraNegocioException;
+import jakarta.validation.Valid;
+import java.util.List;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * Administracao feita pela secretaria: cursos, disciplinas, semestres,
+ * periodos de matricula e encerramento do periodo (RN06).
+ */
+@RestController
+@RequestMapping("/api/secretaria")
+public class SecretariaController {
+
+    private final CursoRepository cursoRepository;
+    private final DisciplinaRepository disciplinaRepository;
+    private final SemestreRepository semestreRepository;
+    private final PeriodoMatriculaRepository periodoMatriculaRepository;
+    private final ProfessorRepository professorRepository;
+    private final MatriculaService matriculaService;
+
+    public SecretariaController(
+            CursoRepository cursoRepository,
+            DisciplinaRepository disciplinaRepository,
+            SemestreRepository semestreRepository,
+            PeriodoMatriculaRepository periodoMatriculaRepository,
+            ProfessorRepository professorRepository,
+            MatriculaService matriculaService) {
+        this.cursoRepository = cursoRepository;
+        this.disciplinaRepository = disciplinaRepository;
+        this.semestreRepository = semestreRepository;
+        this.periodoMatriculaRepository = periodoMatriculaRepository;
+        this.professorRepository = professorRepository;
+        this.matriculaService = matriculaService;
+    }
+
+    // ===== Cursos =====
+
+    @GetMapping("/cursos")
+    public List<Curso> listarCursos() {
+        return cursoRepository.findAll();
+    }
+
+    @PostMapping("/cursos")
+    public ResponseEntity<Curso> criarCurso(@Valid @RequestBody CursoRequest req) {
+        Curso curso = new Curso();
+        curso.setNome(req.nome());
+        curso.setCreditos(req.creditos());
+        return ResponseEntity.ok(cursoRepository.save(curso));
+    }
+
+    // ===== Disciplinas =====
+
+    @GetMapping("/disciplinas")
+    public List<DisciplinaResponse> listarDisciplinas() {
+        return disciplinaRepository.findAll().stream().map(DisciplinaResponse::de).toList();
+    }
+
+    @PostMapping("/disciplinas")
+    public ResponseEntity<DisciplinaResponse> criarDisciplina(@Valid @RequestBody DisciplinaRequest req) {
+        Disciplina disciplina = new Disciplina();
+        disciplina.setNome(req.nome());
+        disciplina.setCreditos(req.creditos());
+        disciplina.setTipo(parseTipo(req.tipo()));
+
+        if (req.cursoId() != null && !req.cursoId().isBlank()) {
+            Curso curso = cursoRepository.findById(req.cursoId())
+                    .orElseThrow(() -> new RegraNegocioException("Curso nao encontrado."));
+            disciplina.setCurso(curso);
+        }
+        if (req.professorId() != null && !req.professorId().isBlank()) {
+            Professor professor = professorRepository.findById(req.professorId())
+                    .orElseThrow(() -> new RegraNegocioException("Professor nao encontrado."));
+            disciplina.setProfessor(professor);
+        }
+
+        return ResponseEntity.ok(DisciplinaResponse.de(disciplinaRepository.save(disciplina)));
+    }
+
+    // ===== Semestres =====
+
+    @GetMapping("/semestres")
+    public List<Semestre> listarSemestres() {
+        return semestreRepository.findAll();
+    }
+
+    @PostMapping("/semestres")
+    public ResponseEntity<Semestre> criarSemestre(@Valid @RequestBody SemestreRequest req) {
+        Semestre semestre = new Semestre();
+        semestre.setAno(req.ano());
+        semestre.setPeriodo(req.periodo());
+        return ResponseEntity.ok(semestreRepository.save(semestre));
+    }
+
+    // ===== Periodos de matricula =====
+
+    @GetMapping("/periodos")
+    public List<PeriodoMatricula> listarPeriodos() {
+        return periodoMatriculaRepository.findAll();
+    }
+
+    @PostMapping("/periodos")
+    public ResponseEntity<PeriodoMatricula> abrirPeriodo(@Valid @RequestBody PeriodoRequest req) {
+        if (req.dataFim().isBefore(req.dataInicio())) {
+            throw new RegraNegocioException("A data de fim nao pode ser anterior a data de inicio.");
+        }
+        Semestre semestre = semestreRepository.findById(req.semestreId())
+                .orElseThrow(() -> new RegraNegocioException("Semestre nao encontrado."));
+
+        PeriodoMatricula periodo = periodoMatriculaRepository.findBySemestre(semestre)
+                .orElseGet(PeriodoMatricula::new);
+        periodo.setSemestre(semestre);
+        periodo.setDataInicio(req.dataInicio());
+        periodo.setDataFim(req.dataFim());
+        return ResponseEntity.ok(periodoMatriculaRepository.save(periodo));
+    }
+
+    @PostMapping("/periodos/{id}/encerrar")
+    public ResponseEntity<Void> encerrarPeriodo(@PathVariable String id) {
+        PeriodoMatricula periodo = periodoMatriculaRepository.findById(id)
+                .orElseThrow(() -> new RegraNegocioException("Periodo nao encontrado."));
+        matriculaService.processarFimDoPeriodo(periodo);
+        return ResponseEntity.noContent().build();
+    }
+
+    private TipoDisciplina parseTipo(String tipo) {
+        try {
+            return TipoDisciplina.valueOf(tipo.trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new RegraNegocioException("Tipo invalido. Use OBRIGATORIA ou OPTATIVA.");
+        }
+    }
+}
