@@ -1,5 +1,9 @@
 HELP.md
 target/
+
+### Configuracao local com credenciais (NAO versionar) ###
+src/main/resources/application-local.properties
+run.log
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
