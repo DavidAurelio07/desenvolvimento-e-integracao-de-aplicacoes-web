@@ -1,6 +1,30 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import Layout from "../components/Layout";
+import { ROTULO_TIPO, ROTULO_STATUS } from "../config/app";
+
+// Barrinhas que mostram quantas vagas do limite o aluno ja usou.
+function Quota({ rotulo, usadas, limite, classe }) {
+  return (
+    <div>
+      <div className="quota-topo">
+        <span>{rotulo}</span>
+        <strong>
+          {usadas}/{limite}
+        </strong>
+      </div>
+      <div
+        className={`pips ${classe}`}
+        role="img"
+        aria-label={`${rotulo}: ${usadas} de ${limite}`}
+      >
+        {Array.from({ length: limite }).map((_, i) => (
+          <span key={i} className={i < usadas ? "pip cheio" : "pip"} />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function Aluno() {
   const [disciplinas, setDisciplinas] = useState([]);
@@ -41,7 +65,7 @@ export default function Aluno() {
   async function matricular(disciplinaId) {
     limparAvisos();
     if (!semestre) {
-      setErro("Nao ha periodo de matriculas aberto.");
+      setErro("Não há período de matrículas aberto.");
       return;
     }
     try {
@@ -49,7 +73,7 @@ export default function Aluno() {
         disciplinaId,
         semestreId: semestre.id,
       });
-      setMensagem("Matricula realizada com sucesso.");
+      setMensagem("Matrícula realizada.");
       await carregar();
     } catch (err) {
       setErro(err.message);
@@ -60,7 +84,7 @@ export default function Aluno() {
     limparAvisos();
     try {
       await api.post(`/api/matriculas/${matriculaId}/cancelar`);
-      setMensagem("Matricula cancelada.");
+      setMensagem("Matrícula cancelada.");
       await carregar();
     } catch (err) {
       setErro(err.message);
@@ -73,21 +97,41 @@ export default function Aluno() {
   const optativas = ativas.filter((m) => m.tipo === "OPTATIVA").length;
 
   return (
-    <Layout titulo="Area do Aluno">
+    <Layout
+      titulo="Minha matrícula"
+      descricao="Escolha suas disciplinas durante o período de matrículas."
+    >
       {carregando ? (
-        <p>Carregando...</p>
+        <p className="vazio">Carregando…</p>
       ) : (
         <>
           <section className="painel">
-            <h2>Resumo do semestre</h2>
             {semestre ? (
-              <p>
-                Semestre {semestre.ano}/{semestre.periodo} &mdash; obrigatorias:{" "}
-                <strong>{obrigatorias}/4</strong>, optativas:{" "}
-                <strong>{optativas}/2</strong>
-              </p>
+              <div className="resumo">
+                <div className="resumo-semestre">
+                  <small>Semestre</small>
+                  <strong>
+                    {semestre.ano}/{semestre.periodo}
+                  </strong>
+                </div>
+                <Quota
+                  rotulo="Obrigatórias"
+                  usadas={obrigatorias}
+                  limite={4}
+                  classe="obrigatorias"
+                />
+                <Quota
+                  rotulo="Optativas"
+                  usadas={optativas}
+                  limite={2}
+                  classe="optativas"
+                />
+              </div>
             ) : (
-              <p className="erro">Nenhum periodo de matriculas aberto.</p>
+              <p className="erro">
+                Não há período de matrículas aberto. Volte quando a secretaria
+                abrir um novo período.
+              </p>
             )}
           </section>
 
@@ -95,15 +139,16 @@ export default function Aluno() {
           {erro && <p className="erro">{erro}</p>}
 
           <section className="painel">
-            <h2>Disciplinas disponiveis</h2>
+            <h2>Disciplinas disponíveis</h2>
+            <div className="tabela-rolagem">
             <table className="tabela">
               <thead>
                 <tr>
                   <th>Disciplina</th>
                   <th>Tipo</th>
-                  <th>Creditos</th>
+                  <th>Créditos</th>
                   <th>Vagas</th>
-                  <th>Acao</th>
+                  <th></th>
                 </tr>
               </thead>
               <tbody>
@@ -113,10 +158,19 @@ export default function Aluno() {
                   return (
                     <tr key={d.id}>
                       <td>{d.nome}</td>
-                      <td>{d.tipo}</td>
+                      <td>{ROTULO_TIPO[d.tipo] || d.tipo}</td>
                       <td>{d.creditos}</td>
                       <td>
-                        {d.inscritos}/{d.vagasMaximas}
+                        <div className="vagas">
+                          {d.inscritos}/{d.vagasMaximas}
+                          <div className={lotada ? "vagas-barra cheia" : "vagas-barra"}>
+                            <i
+                              style={{
+                                width: `${Math.min(100, (d.inscritos / d.vagasMaximas) * 100)}%`,
+                              }}
+                            />
+                          </div>
+                        </div>
                       </td>
                       <td>
                         {matriculado ? (
@@ -135,32 +189,37 @@ export default function Aluno() {
                 })}
               </tbody>
             </table>
+            </div>
           </section>
 
           <section className="painel">
-            <h2>Minhas matriculas</h2>
+            <h2>Minhas matrículas</h2>
             {matriculas.length === 0 ? (
-              <p>Voce ainda nao possui matriculas.</p>
+              <p className="vazio">
+                Você ainda não tem matrículas. Escolha uma disciplina acima para
+                começar.
+              </p>
             ) : (
+              <div className="tabela-rolagem">
               <table className="tabela">
                 <thead>
                   <tr>
                     <th>Disciplina</th>
                     <th>Tipo</th>
-                    <th>Status</th>
-                    <th>Acao</th>
+                    <th>Situação</th>
+                    <th></th>
                   </tr>
                 </thead>
                 <tbody>
                   {matriculas.map((m) => (
                     <tr key={m.id}>
                       <td>{m.disciplinaNome}</td>
-                      <td>{m.tipo}</td>
+                      <td>{ROTULO_TIPO[m.tipo] || m.tipo}</td>
                       <td>
                         <span
                           className={`tag ${m.status === "ATIVA" ? "ativa" : "cancelada"}`}
                         >
-                          {m.status}
+                          {ROTULO_STATUS[m.status] || m.status}
                         </span>
                       </td>
                       <td>
@@ -177,6 +236,7 @@ export default function Aluno() {
                   ))}
                 </tbody>
               </table>
+              </div>
             )}
           </section>
         </>

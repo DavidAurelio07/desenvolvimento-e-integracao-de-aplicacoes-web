@@ -1,8 +1,10 @@
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import Logo from "./Logo";
+import { ROTULO_PAPEL } from "../config/app";
 
-// Cabecalho comum com identificacao do usuario e botao de sair.
-export default function Layout({ titulo, children }) {
+// Cabecalho comum com a marca, identificacao do usuario e botao de sair.
+export default function Layout({ titulo, descricao, children }) {
   const { usuario, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -14,22 +16,30 @@ export default function Layout({ titulo, children }) {
   return (
     <div className="app">
       <header className="topbar">
-        <div>
-          <h1>Sistema de Matriculas</h1>
-          {titulo && <span className="subtitulo">{titulo}</span>}
+        <div className="topbar-interno">
+          <Logo />
+          {usuario && (
+            <div className="usuario-box">
+              <span className="usuario-nome">{usuario.nome}</span>
+              <span className="papel">
+                {ROTULO_PAPEL[usuario.papel] || usuario.papel}
+              </span>
+              <button className="btn-sair" onClick={sair}>
+                Sair
+              </button>
+            </div>
+          )}
         </div>
-        {usuario && (
-          <div className="usuario-box">
-            <span>
-              {usuario.nome} <small>({usuario.papel})</small>
-            </span>
-            <button className="btn-sair" onClick={sair}>
-              Sair
-            </button>
+      </header>
+      <main className="conteudo">
+        {titulo && (
+          <div className="cabecalho-pagina">
+            <h1>{titulo}</h1>
+            {descricao && <p>{descricao}</p>}
           </div>
         )}
-      </header>
-      <main className="conteudo">{children}</main>
+        {children}
+      </main>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import Layout from "../components/Layout";
+import { ROTULO_TIPO, ROTULO_STATUS } from "../config/app";
 
 export default function Secretaria() {
   const [cursos, setCursos] = useState([]);
@@ -111,18 +112,21 @@ export default function Secretaria() {
         dataInicio: periodo.dataInicio,
         dataFim: periodo.dataFim,
       }),
-      "Periodo de matriculas definido.",
+      "Período de matrículas definido.",
     );
   };
 
   const encerrarPeriodo = (id) =>
     executar(
       () => api.post(`/api/secretaria/periodos/${id}/encerrar`),
-      "Periodo encerrado. Disciplinas processadas (RN06).",
+      "Período encerrado. Disciplinas processadas.",
     );
 
   return (
-    <Layout titulo="Area da Secretaria">
+    <Layout
+      titulo="Secretaria"
+      descricao="Cadastre cursos, disciplinas e semestres e controle o período de matrículas."
+    >
       {mensagem && <p className="aviso-ok">{mensagem}</p>}
       {erro && <p className="erro">{erro}</p>}
 
@@ -139,7 +143,7 @@ export default function Secretaria() {
               />
             </label>
             <label>
-              Creditos
+              Créditos
               <input
                 type="number"
                 min="1"
@@ -175,7 +179,7 @@ export default function Secretaria() {
               />
             </label>
             <label>
-              Creditos
+              Créditos
               <input
                 type="number"
                 min="1"
@@ -194,7 +198,7 @@ export default function Secretaria() {
                   setDisciplina({ ...disciplina, tipo: e.target.value })
                 }
               >
-                <option value="OBRIGATORIA">Obrigatoria</option>
+                <option value="OBRIGATORIA">Obrigatória</option>
                 <option value="OPTATIVA">Optativa</option>
               </select>
             </label>
@@ -233,7 +237,7 @@ export default function Secretaria() {
               />
             </label>
             <label>
-              Periodo
+              Período
               <input
                 type="number"
                 min="1"
@@ -257,7 +261,7 @@ export default function Secretaria() {
         </section>
 
         <section className="painel">
-          <h2>Periodo de matriculas</h2>
+          <h2>Período de matrículas</h2>
           <form onSubmit={abrirPeriodo}>
             <label>
               Semestre
@@ -277,7 +281,7 @@ export default function Secretaria() {
               </select>
             </label>
             <label>
-              Inicio
+              Início
               <input
                 type="date"
                 value={periodo.dataInicio}
@@ -298,7 +302,7 @@ export default function Secretaria() {
                 required
               />
             </label>
-            <button type="submit">Definir periodo</button>
+            <button type="submit">Definir período</button>
           </form>
           <ul className="lista-simples">
             {periodos.map((p) => (
@@ -318,6 +322,7 @@ export default function Secretaria() {
 
       <section className="painel">
         <h2>Disciplinas cadastradas</h2>
+        <div className="tabela-rolagem">
         <table className="tabela">
           <thead>
             <tr>
@@ -331,8 +336,12 @@ export default function Secretaria() {
             {disciplinas.map((d) => (
               <tr key={d.id}>
                 <td>{d.nome}</td>
-                <td>{d.tipo}</td>
-                <td>{d.status}</td>
+                <td>{ROTULO_TIPO[d.tipo] || d.tipo}</td>
+                <td>
+                  <span className={`tag ${String(d.status).toLowerCase()}`}>
+                    {ROTULO_STATUS[d.status] || d.status}
+                  </span>
+                </td>
                 <td>
                   {d.inscritos}/{d.vagasMaximas}
                 </td>
@@ -340,6 +349,7 @@ export default function Secretaria() {
             ))}
           </tbody>
         </table>
+        </div>
       </section>
     </Layout>
   );

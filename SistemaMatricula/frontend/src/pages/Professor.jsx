@@ -29,7 +29,10 @@ export default function Professor() {
   }
 
   return (
-    <Layout titulo="Area do Professor">
+    <Layout
+      titulo="Minhas turmas"
+      descricao="Veja quem está matriculado em cada uma das suas disciplinas."
+    >
       {erro && <p className="erro">{erro}</p>}
 
       <div className="colunas">
@@ -42,7 +45,7 @@ export default function Professor() {
                   className={selecionada?.id === d.id ? "selecionado" : ""}
                   onClick={() => verAlunos(d)}
                 >
-                  {d.nome} <small>({d.inscritos} aluno(s))</small>
+                  {d.nome} <small>({d.inscritos} {d.inscritos === 1 ? "aluno" : "alunos"})</small>
                 </button>
               </li>
             ))}
@@ -53,16 +56,16 @@ export default function Professor() {
           <h2>
             {selecionada
               ? `Alunos em ${selecionada.nome}`
-              : "Selecione uma disciplina"}
+              : "Escolha uma disciplina"}
           </h2>
           {selecionada && alunos.length === 0 && (
-            <p>Nenhum aluno matriculado nesta disciplina.</p>
+            <p className="vazio">Nenhum aluno matriculado nesta disciplina.</p>
           )}
           {alunos.length > 0 && (
             <table className="tabela">
               <thead>
                 <tr>
-                  <th>Matricula</th>
+                  <th>Matrícula</th>
                   <th>Nome</th>
                 </tr>
               </thead>
