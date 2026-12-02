@@ -25,8 +25,12 @@ public class PeriodoMatricula {
     public LocalDate getDataFim() { return dataFim; }
     public void setDataFim(LocalDate dataFim) { this.dataFim = dataFim; }
 
+    /** RN04: o periodo esta aberto se hoje esta entre inicio e fim (inclusive). */
     public boolean estaAberto() {
-        throw new UnsupportedOperationException("TODO: implementar");
+        LocalDate hoje = LocalDate.now();
+        return dataInicio != null && dataFim != null
+                && !hoje.isBefore(dataInicio)
+                && !hoje.isAfter(dataFim);
     }
 
 }

@@ -24,8 +24,10 @@ public abstract class Usuario {
     public String getSenhaHash() { return senhaHash; }
     public void setSenhaHash(String senhaHash) { this.senhaHash = senhaHash; }
 
-    public boolean autenticar(String login, String senha) {
-        throw new UnsupportedOperationException("TODO: implementar");
-    }
+    /**
+     * Papel do usuario (ALUNO, PROFESSOR ou SECRETARIA), usado para
+     * autorizacao. Cada subclasse informa o seu papel.
+     */
+    public abstract String getPapel();
 
 }

@@ -39,7 +39,7 @@ public class Matricula {
     public void setSemestre(Semestre semestre) { this.semestre = semestre; }
 
     public void cancelar() {
-        throw new UnsupportedOperationException("TODO: implementar");
+        this.status = StatusMatricula.CANCELADA;
     }
 
 }

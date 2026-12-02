@@ -25,11 +25,13 @@ public class Curriculo {
     public void setDisciplinas(List<Disciplina> disciplinas) { this.disciplinas = disciplinas; }
 
     public void adicionarDisciplina(Disciplina disciplina) {
-        throw new UnsupportedOperationException("TODO: implementar");
+        if (!disciplinas.contains(disciplina)) {
+            disciplinas.add(disciplina);
+        }
     }
 
     public void removerDisciplina(Disciplina disciplina) {
-        throw new UnsupportedOperationException("TODO: implementar");
+        disciplinas.remove(disciplina);
     }
 
 }
