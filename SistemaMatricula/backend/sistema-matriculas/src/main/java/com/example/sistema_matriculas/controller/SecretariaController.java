@@ -5,6 +5,8 @@ import com.example.sistema_matriculas.dto.DisciplinaRequest;
 import com.example.sistema_matriculas.dto.DisciplinaResponse;
 import com.example.sistema_matriculas.dto.PeriodoRequest;
 import com.example.sistema_matriculas.dto.SemestreRequest;
+import com.example.sistema_matriculas.dto.UsuarioRequest;
+import com.example.sistema_matriculas.dto.UsuarioResponse;
 import com.example.sistema_matriculas.model.Curso;
 import com.example.sistema_matriculas.model.Disciplina;
 import com.example.sistema_matriculas.model.PeriodoMatricula;
@@ -16,8 +18,10 @@ import com.example.sistema_matriculas.repository.DisciplinaRepository;
 import com.example.sistema_matriculas.repository.PeriodoMatriculaRepository;
 import com.example.sistema_matriculas.repository.ProfessorRepository;
 import com.example.sistema_matriculas.repository.SemestreRepository;
+import com.example.sistema_matriculas.repository.UsuarioRepository;
 import com.example.sistema_matriculas.service.MatriculaService;
 import com.example.sistema_matriculas.service.RegraNegocioException;
+import com.example.sistema_matriculas.service.UsuarioService;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
@@ -41,7 +45,9 @@ public class SecretariaController {
     private final SemestreRepository semestreRepository;
     private final PeriodoMatriculaRepository periodoMatriculaRepository;
     private final ProfessorRepository professorRepository;
+    private final UsuarioRepository usuarioRepository;
     private final MatriculaService matriculaService;
+    private final UsuarioService usuarioService;
 
     public SecretariaController(
             CursoRepository cursoRepository,
@@ -49,13 +55,31 @@ public class SecretariaController {
             SemestreRepository semestreRepository,
             PeriodoMatriculaRepository periodoMatriculaRepository,
             ProfessorRepository professorRepository,
-            MatriculaService matriculaService) {
+            UsuarioRepository usuarioRepository,
+            MatriculaService matriculaService,
+            UsuarioService usuarioService) {
         this.cursoRepository = cursoRepository;
         this.disciplinaRepository = disciplinaRepository;
         this.semestreRepository = semestreRepository;
         this.periodoMatriculaRepository = periodoMatriculaRepository;
         this.professorRepository = professorRepository;
+        this.usuarioRepository = usuarioRepository;
         this.matriculaService = matriculaService;
+        this.usuarioService = usuarioService;
+    }
+
+    // ===== Usuarios =====
+
+    @GetMapping("/usuarios")
+    public List<UsuarioResponse> listarUsuarios() {
+        return usuarioRepository.findAll().stream()
+                .map(UsuarioResponse::de)
+                .toList();
+    }
+
+    @PostMapping("/usuarios")
+    public ResponseEntity<UsuarioResponse> cadastrarUsuario(@Valid @RequestBody UsuarioRequest req) {
+        return ResponseEntity.ok(UsuarioResponse.de(usuarioService.cadastrar(req)));
     }
 
     // ===== Cursos =====

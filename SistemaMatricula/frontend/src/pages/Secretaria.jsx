@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import Layout from "../components/Layout";
-import { ROTULO_TIPO, ROTULO_STATUS } from "../config/app";
+import { ROTULO_TIPO, ROTULO_STATUS, ROTULO_PAPEL } from "../config/app";
 
 export default function Secretaria() {
   const [cursos, setCursos] = useState([]);
   const [disciplinas, setDisciplinas] = useState([]);
   const [semestres, setSemestres] = useState([]);
   const [periodos, setPeriodos] = useState([]);
+  const [usuarios, setUsuarios] = useState([]);
   const [mensagem, setMensagem] = useState(null);
   const [erro, setErro] = useState(null);
 
@@ -28,20 +29,29 @@ export default function Secretaria() {
     dataInicio: "",
     dataFim: "",
   });
+  const [usuario, setUsuario] = useState({
+    nome: "",
+    login: "",
+    senha: "",
+    papel: "ALUNO",
+    cursoId: "",
+  });
 
   async function carregar() {
     setErro(null);
     try {
-      const [c, d, s, p] = await Promise.all([
+      const [c, d, s, p, u] = await Promise.all([
         api.get("/api/secretaria/cursos"),
         api.get("/api/secretaria/disciplinas"),
         api.get("/api/secretaria/semestres"),
         api.get("/api/secretaria/periodos"),
+        api.get("/api/secretaria/usuarios"),
       ]);
       setCursos(c);
       setDisciplinas(d);
       setSemestres(s);
       setPeriodos(p);
+      setUsuarios(u);
     } catch (err) {
       setErro(err.message);
     }
@@ -122,6 +132,22 @@ export default function Secretaria() {
       "Período encerrado. Disciplinas processadas.",
     );
 
+  const cadastrarUsuario = (e) => {
+    e.preventDefault();
+    executar(
+      () => api.post("/api/secretaria/usuarios", {
+        nome: usuario.nome,
+        login: usuario.login,
+        senha: usuario.senha,
+        papel: usuario.papel,
+        cursoId: usuario.papel === "ALUNO" ? usuario.cursoId || null : null,
+      }),
+      "Usuário cadastrado.",
+    ).then(() =>
+      setUsuario({ nome: "", login: "", senha: "", papel: "ALUNO", cursoId: "" }),
+    );
+  };
+
   return (
     <Layout
       titulo="Secretaria"
@@ -131,6 +157,78 @@ export default function Secretaria() {
       {erro && <p className="erro">{erro}</p>}
 
       <div className="grid-admin">
+        <section className="painel">
+          <h2>Novo usuário</h2>
+          <form onSubmit={cadastrarUsuario}>
+            <label>
+              Nome
+              <input
+                value={usuario.nome}
+                onChange={(e) =>
+                  setUsuario({ ...usuario, nome: e.target.value })
+                }
+                required
+              />
+            </label>
+            <label>
+              Login
+              <input
+                value={usuario.login}
+                onChange={(e) =>
+                  setUsuario({ ...usuario, login: e.target.value })
+                }
+                required
+              />
+            </label>
+            <label>
+              Senha
+              <input
+                type="password"
+                value={usuario.senha}
+                onChange={(e) =>
+                  setUsuario({ ...usuario, senha: e.target.value })
+                }
+                required
+              />
+            </label>
+            <label>
+              Papel
+              <select
+                value={usuario.papel}
+                onChange={(e) =>
+                  setUsuario({ ...usuario, papel: e.target.value })
+                }
+              >
+                <option value="ALUNO">Aluno</option>
+                <option value="PROFESSOR">Professor</option>
+                <option value="SECRETARIA">Secretaria</option>
+              </select>
+            </label>
+            {usuario.papel === "ALUNO" && (
+              <label>
+                Curso
+                <select
+                  value={usuario.cursoId}
+                  onChange={(e) =>
+                    setUsuario({ ...usuario, cursoId: e.target.value })
+                  }
+                >
+                  <option value="">(nenhum)</option>
+                  {cursos.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.nome}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <button type="submit">Cadastrar usuário</button>
+          </form>
+          <p className="dica">
+            A matrícula do aluno é gerada automaticamente.
+          </p>
+        </section>
+
         <section className="painel">
           <h2>Novo curso</h2>
           <form onSubmit={criarCurso}>
@@ -349,6 +447,34 @@ export default function Secretaria() {
             ))}
           </tbody>
         </table>
+        </div>
+      </section>
+
+      <section className="painel">
+        <h2>Usuários cadastrados</h2>
+        <div className="tabela-rolagem">
+          <table className="tabela">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Login</th>
+                <th>Papel</th>
+                <th>Matrícula</th>
+                <th>Curso</th>
+              </tr>
+            </thead>
+            <tbody>
+              {usuarios.map((u) => (
+                <tr key={u.id}>
+                  <td>{u.nome}</td>
+                  <td>{u.login}</td>
+                  <td>{ROTULO_PAPEL[u.papel] || u.papel}</td>
+                  <td>{u.numeroMatricula || "—"}</td>
+                  <td>{u.cursoNome || "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
     </Layout>
