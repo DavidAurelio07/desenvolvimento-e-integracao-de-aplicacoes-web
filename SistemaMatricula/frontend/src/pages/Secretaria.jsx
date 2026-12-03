@@ -126,10 +126,21 @@ export default function Secretaria() {
     );
   };
 
-  const encerrarPeriodo = (id) =>
+  const encerrarPeriodo = (id) => {
+    const ok = window.confirm(
+      "Encerrar o período? Disciplinas com menos de 3 alunos matriculados serão canceladas. Esta ação não pode ser desfeita automaticamente.",
+    );
+    if (!ok) return;
     executar(
       () => api.post(`/api/secretaria/periodos/${id}/encerrar`),
       "Período encerrado. Disciplinas processadas.",
+    );
+  };
+
+  const reabrirDisciplina = (id) =>
+    executar(
+      () => api.post(`/api/secretaria/disciplinas/${id}/reabrir`),
+      "Disciplina reaberta.",
     );
 
   const cadastrarUsuario = (e) => {
@@ -428,6 +439,7 @@ export default function Secretaria() {
               <th>Tipo</th>
               <th>Status</th>
               <th>Inscritos</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
@@ -442,6 +454,13 @@ export default function Secretaria() {
                 </td>
                 <td>
                   {d.inscritos}/{d.vagasMaximas}
+                </td>
+                <td>
+                  {d.status === "CANCELADA" && (
+                    <button onClick={() => reabrirDisciplina(d.id)}>
+                      Reabrir
+                    </button>
+                  )}
                 </td>
               </tr>
             ))}

@@ -12,6 +12,7 @@ import com.example.sistema_matriculas.model.Disciplina;
 import com.example.sistema_matriculas.model.PeriodoMatricula;
 import com.example.sistema_matriculas.model.Professor;
 import com.example.sistema_matriculas.model.Semestre;
+import com.example.sistema_matriculas.model.enums.StatusDisciplina;
 import com.example.sistema_matriculas.model.enums.TipoDisciplina;
 import com.example.sistema_matriculas.repository.CursoRepository;
 import com.example.sistema_matriculas.repository.DisciplinaRepository;
@@ -122,6 +123,18 @@ public class SecretariaController {
             disciplina.setProfessor(professor);
         }
 
+        return ResponseEntity.ok(DisciplinaResponse.de(disciplinaRepository.save(disciplina)));
+    }
+
+    /**
+     * Reabre uma disciplina cancelada, voltando o status para ABERTA. Util
+     * para corrigir disciplinas que foram canceladas ao encerrar um periodo.
+     */
+    @PostMapping("/disciplinas/{id}/reabrir")
+    public ResponseEntity<DisciplinaResponse> reabrirDisciplina(@PathVariable String id) {
+        Disciplina disciplina = disciplinaRepository.findById(id)
+                .orElseThrow(() -> new RegraNegocioException("Disciplina nao encontrada."));
+        disciplina.setStatus(StatusDisciplina.ABERTA);
         return ResponseEntity.ok(DisciplinaResponse.de(disciplinaRepository.save(disciplina)));
     }
 
