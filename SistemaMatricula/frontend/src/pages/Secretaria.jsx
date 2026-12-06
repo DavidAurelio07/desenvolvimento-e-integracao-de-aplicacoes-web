@@ -126,15 +126,29 @@ export default function Secretaria() {
     );
   };
 
-  const encerrarPeriodo = (id) => {
+  // Situação de um período: Encerrado, Aberto ou Fora do prazo.
+  function situacaoPeriodo(p) {
+    if (p.encerrado) return "Encerrado";
+    const hoje = new Date().toISOString().slice(0, 10);
+    if (p.dataInicio <= hoje && hoje <= p.dataFim) return "Aberto";
+    return "Fora do prazo";
+  }
+
+  const encerrarPeriodo = async (id) => {
     const ok = window.confirm(
-      "Encerrar o período? Disciplinas com menos de 3 alunos matriculados serão canceladas. Esta ação não pode ser desfeita automaticamente.",
+      "Encerrar o período? Disciplinas com menos de 3 alunos matriculados serão canceladas. Esta ação não pode ser desfeita.",
     );
     if (!ok) return;
-    executar(
-      () => api.post(`/api/secretaria/periodos/${id}/encerrar`),
-      "Período encerrado. Disciplinas processadas.",
-    );
+    limpar();
+    try {
+      const r = await api.post(`/api/secretaria/periodos/${id}/encerrar`);
+      setMensagem(
+        `Período encerrado. ${r.ativadas} disciplina(s) ativada(s), ${r.canceladas} cancelada(s).`,
+      );
+      await carregar();
+    } catch (err) {
+      setErro(err.message);
+    }
   };
 
   const reabrirDisciplina = (id) =>
@@ -414,17 +428,24 @@ export default function Secretaria() {
             <button type="submit">Definir período</button>
           </form>
           <ul className="lista-simples">
-            {periodos.map((p) => (
-              <li key={p.id}>
-                {p.dataInicio} a {p.dataFim}
-                <button
-                  className="btn-perigo btn-inline"
-                  onClick={() => encerrarPeriodo(p.id)}
-                >
-                  Encerrar
-                </button>
-              </li>
-            ))}
+            {periodos.map((p) => {
+              const situacao = situacaoPeriodo(p);
+              return (
+                <li key={p.id}>
+                  {p.dataInicio} a {p.dataFim}{" "}
+                  <span className={`tag ${p.encerrado ? "cancelada" : "ativa"}`}>
+                    {situacao}
+                  </span>
+                  <button
+                    className="btn-perigo btn-inline"
+                    onClick={() => encerrarPeriodo(p.id)}
+                    disabled={p.encerrado}
+                  >
+                    {p.encerrado ? "Encerrado" : "Encerrar"}
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         </section>
       </div>

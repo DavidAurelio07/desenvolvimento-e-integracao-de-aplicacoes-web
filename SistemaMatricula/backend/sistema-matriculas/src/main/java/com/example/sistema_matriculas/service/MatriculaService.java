@@ -7,10 +7,14 @@ import com.example.sistema_matriculas.model.PeriodoMatricula;
 import com.example.sistema_matriculas.model.Semestre;
 import com.example.sistema_matriculas.model.enums.StatusMatricula;
 import com.example.sistema_matriculas.model.enums.TipoDisciplina;
+import com.example.sistema_matriculas.model.Curriculo;
+import com.example.sistema_matriculas.model.enums.StatusDisciplina;
+import com.example.sistema_matriculas.repository.CurriculoRepository;
 import com.example.sistema_matriculas.repository.DisciplinaRepository;
 import com.example.sistema_matriculas.repository.MatriculaRepository;
 import com.example.sistema_matriculas.repository.PeriodoMatriculaRepository;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -31,16 +35,19 @@ public class MatriculaService {
     private final MatriculaRepository matriculaRepository;
     private final DisciplinaRepository disciplinaRepository;
     private final PeriodoMatriculaRepository periodoMatriculaRepository;
+    private final CurriculoRepository curriculoRepository;
     private final NotificadorCobranca notificadorCobranca;
 
     public MatriculaService(
             MatriculaRepository matriculaRepository,
             DisciplinaRepository disciplinaRepository,
             PeriodoMatriculaRepository periodoMatriculaRepository,
+            CurriculoRepository curriculoRepository,
             NotificadorCobranca notificadorCobranca) {
         this.matriculaRepository = matriculaRepository;
         this.disciplinaRepository = disciplinaRepository;
         this.periodoMatriculaRepository = periodoMatriculaRepository;
+        this.curriculoRepository = curriculoRepository;
         this.notificadorCobranca = notificadorCobranca;
     }
 
@@ -57,8 +64,7 @@ public class MatriculaService {
 
         Matricula salva = matriculaRepository.save(matricula);
 
-        disciplina.adicionarInscrito();
-        disciplinaRepository.save(disciplina);
+        atualizarInscritos(disciplina, semestre);
 
         // RN07: notifica o sistema de cobranca com as matriculas do semestre.
         List<Matricula> ativasNoSemestre = matriculaRepository
@@ -80,8 +86,7 @@ public class MatriculaService {
 
         Disciplina disciplina = matricula.getDisciplina();
         if (disciplina != null) {
-            disciplina.removerInscrito();
-            disciplinaRepository.save(disciplina);
+            atualizarInscritos(disciplina, matricula.getSemestre());
         }
     }
 
@@ -89,8 +94,20 @@ public class MatriculaService {
         // RN04: periodo de matriculas precisa estar aberto.
         exigirPeriodoAberto(semestre);
 
-        // RN05: disciplina nao pode estar lotada.
-        if (disciplina.estaLotada()) {
+        // Disciplina cancelada nao aceita matricula.
+        if (disciplina.getStatus() == StatusDisciplina.CANCELADA) {
+            throw new RegraNegocioException("Disciplina cancelada.");
+        }
+
+        // A disciplina precisa pertencer ao curriculo do semestre.
+        if (!disciplinaNoCurriculo(disciplina, semestre)) {
+            throw new RegraNegocioException("Disciplina fora do curriculo do semestre.");
+        }
+
+        // RN05: disciplina nao pode estar lotada (por semestre).
+        long inscritosNoSemestre = matriculaRepository
+                .countByDisciplinaAndSemestreAndStatus(disciplina, semestre, StatusMatricula.ATIVA);
+        if (inscritosNoSemestre >= disciplina.getVagasMaximas()) {
             throw new RegraNegocioException("Disciplina lotada (limite de " + disciplina.getVagasMaximas() + " alunos).");
         }
 
@@ -119,37 +136,86 @@ public class MatriculaService {
     }
 
     /**
-     * RN06: encerra o periodo. Disciplinas com pelo menos o minimo de alunos
-     * sao ativadas; as demais sao canceladas e suas matriculas tambem.
+     * Resultado do processamento do fim do periodo (RN06): quantas disciplinas
+     * foram ativadas e quantas foram canceladas.
      */
-    public void processarFimDoPeriodo(PeriodoMatricula periodo) {
-        Semestre semestre = periodo.getSemestre();
-        List<Disciplina> disciplinas = disciplinaRepository.findAll();
+    public record ResultadoEncerramento(int ativadas, int canceladas) {}
 
+    /**
+     * RN06: encerra o periodo do semestre. Considera apenas as disciplinas do
+     * curriculo do semestre e apenas as matriculas daquele semestre. Disciplina
+     * com pelo menos o minimo de alunos ATIVOS e ativada; as demais sao
+     * canceladas (junto das suas matriculas do semestre). Ao final, marca o
+     * periodo como encerrado.
+     */
+    public ResultadoEncerramento processarFimDoPeriodo(PeriodoMatricula periodo) {
+        if (periodo.isEncerrado()) {
+            throw new RegraNegocioException("Periodo ja encerrado.");
+        }
+
+        Semestre semestre = periodo.getSemestre();
+        List<Disciplina> disciplinas = disciplinasDoSemestre(semestre);
+
+        int ativadas = 0;
+        int canceladas = 0;
         for (Disciplina disciplina : disciplinas) {
-            if (disciplina.atingiuMinimo()) {
+            long ativas = matriculaRepository
+                    .countByDisciplinaAndSemestreAndStatus(disciplina, semestre, StatusMatricula.ATIVA);
+            disciplina.setInscritos((int) ativas);
+
+            if (ativas >= disciplina.getMinimoAlunos()) {
                 disciplina.ativar();
+                ativadas++;
             } else {
                 disciplina.cancelar();
                 cancelarMatriculasDa(disciplina, semestre);
+                disciplina.setInscritos(0);
+                canceladas++;
             }
             disciplinaRepository.save(disciplina);
         }
+
+        periodo.setEncerrado(true);
+        periodoMatriculaRepository.save(periodo);
+
+        return new ResultadoEncerramento(ativadas, canceladas);
     }
 
     private void cancelarMatriculasDa(Disciplina disciplina, Semestre semestre) {
         List<Matricula> matriculas = matriculaRepository
-                .findByDisciplinaAndStatus(disciplina, StatusMatricula.ATIVA);
+                .findByDisciplinaAndSemestreAndStatus(disciplina, semestre, StatusMatricula.ATIVA);
         for (Matricula m : matriculas) {
             m.cancelar();
             matriculaRepository.save(m);
         }
-        disciplina.setInscritos(0);
+    }
+
+    /** Recalcula o campo inscritos da disciplina a partir das matriculas ATIVAS do semestre. */
+    private void atualizarInscritos(Disciplina disciplina, Semestre semestre) {
+        long ativas = matriculaRepository
+                .countByDisciplinaAndSemestreAndStatus(disciplina, semestre, StatusMatricula.ATIVA);
+        disciplina.setInscritos((int) ativas);
+        disciplinaRepository.save(disciplina);
+    }
+
+    /** Disciplinas do curriculo do semestre; se nao houver curriculo, lista vazia. */
+    private List<Disciplina> disciplinasDoSemestre(Semestre semestre) {
+        return curriculoRepository.findBySemestre(semestre)
+                .map(Curriculo::getDisciplinas)
+                .orElseGet(ArrayList::new);
+    }
+
+    private boolean disciplinaNoCurriculo(Disciplina disciplina, Semestre semestre) {
+        return disciplinasDoSemestre(semestre).stream()
+                .anyMatch(d -> d.getId() != null && d.getId().equals(disciplina.getId()));
     }
 
     private void exigirPeriodoAberto(Semestre semestre) {
         PeriodoMatricula periodo = periodoMatriculaRepository.findBySemestre(semestre)
                 .orElseThrow(() -> new RegraNegocioException("Nao ha periodo de matriculas para o semestre."));
+        if (periodo.isEncerrado()) {
+            throw new RegraNegocioException("Periodo ja encerrado.");
+        }
         if (!periodo.estaAberto()) {
             throw new RegraNegocioException("Fora do periodo de matriculas.");
         }

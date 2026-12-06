@@ -16,6 +16,9 @@ public class PeriodoMatricula {
     private LocalDate dataInicio;
     private LocalDate dataFim;
 
+    /** Indica se o periodo ja foi encerrado pela secretaria (RN06). */
+    private boolean encerrado = false;
+
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
     public Semestre getSemestre() { return semestre; }
@@ -24,11 +27,17 @@ public class PeriodoMatricula {
     public void setDataInicio(LocalDate dataInicio) { this.dataInicio = dataInicio; }
     public LocalDate getDataFim() { return dataFim; }
     public void setDataFim(LocalDate dataFim) { this.dataFim = dataFim; }
+    public boolean isEncerrado() { return encerrado; }
+    public void setEncerrado(boolean encerrado) { this.encerrado = encerrado; }
 
-    /** RN04: o periodo esta aberto se hoje esta entre inicio e fim (inclusive). */
+    /**
+     * RN04: o periodo esta aberto se ainda nao foi encerrado e hoje esta
+     * entre a data de inicio e a data de fim (inclusive).
+     */
     public boolean estaAberto() {
         LocalDate hoje = LocalDate.now();
-        return dataInicio != null && dataFim != null
+        return !encerrado
+                && dataInicio != null && dataFim != null
                 && !hoje.isBefore(dataInicio)
                 && !hoje.isAfter(dataFim);
     }

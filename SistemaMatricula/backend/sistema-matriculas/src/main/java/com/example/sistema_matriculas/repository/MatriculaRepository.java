@@ -20,7 +20,15 @@ public interface MatriculaRepository extends MongoRepository<Matricula, String> 
 
     List<Matricula> findByDisciplinaAndStatus(Disciplina disciplina, StatusMatricula status);
 
+    List<Matricula> findByDisciplinaAndSemestreAndStatus(Disciplina disciplina, Semestre semestre, StatusMatricula status);
+
     long countByDisciplinaAndStatus(Disciplina disciplina, StatusMatricula status);
 
+    long countByDisciplinaAndSemestreAndStatus(Disciplina disciplina, Semestre semestre, StatusMatricula status);
+
     boolean existsByAlunoAndDisciplinaAndStatus(Aluno aluno, Disciplina disciplina, StatusMatricula status);
+
+    boolean existsByDisciplina(Disciplina disciplina);
+
+    boolean existsByAluno(Aluno aluno);
 }

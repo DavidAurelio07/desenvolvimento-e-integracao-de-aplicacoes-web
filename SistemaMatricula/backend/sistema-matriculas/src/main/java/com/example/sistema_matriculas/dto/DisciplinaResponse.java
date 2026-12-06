@@ -10,17 +10,24 @@ public record DisciplinaResponse(
         String status,
         int inscritos,
         int vagasMaximas,
+        String professorId,
         String professorNome) {
 
     public static DisciplinaResponse de(Disciplina d) {
+        return de(d, d.getInscritos());
+    }
+
+    /** Variante com a contagem de inscritos de um semestre de referencia. */
+    public static DisciplinaResponse de(Disciplina d, int inscritosNoSemestre) {
         return new DisciplinaResponse(
                 d.getId(),
                 d.getNome(),
                 d.getCreditos(),
                 d.getTipo() != null ? d.getTipo().name() : null,
                 d.getStatus() != null ? d.getStatus().name() : null,
-                d.getInscritos(),
+                inscritosNoSemestre,
                 d.getVagasMaximas(),
+                d.getProfessor() != null ? d.getProfessor().getId() : null,
                 d.getProfessor() != null ? d.getProfessor().getNome() : null);
     }
 }

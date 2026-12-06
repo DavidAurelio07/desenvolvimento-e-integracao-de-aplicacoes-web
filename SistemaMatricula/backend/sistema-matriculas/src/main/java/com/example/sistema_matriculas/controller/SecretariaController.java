@@ -14,8 +14,11 @@ import com.example.sistema_matriculas.model.Professor;
 import com.example.sistema_matriculas.model.Semestre;
 import com.example.sistema_matriculas.model.enums.StatusDisciplina;
 import com.example.sistema_matriculas.model.enums.TipoDisciplina;
+import com.example.sistema_matriculas.model.enums.StatusMatricula;
+import com.example.sistema_matriculas.repository.CurriculoRepository;
 import com.example.sistema_matriculas.repository.CursoRepository;
 import com.example.sistema_matriculas.repository.DisciplinaRepository;
+import com.example.sistema_matriculas.repository.MatriculaRepository;
 import com.example.sistema_matriculas.repository.PeriodoMatriculaRepository;
 import com.example.sistema_matriculas.repository.ProfessorRepository;
 import com.example.sistema_matriculas.repository.SemestreRepository;
@@ -47,6 +50,8 @@ public class SecretariaController {
     private final PeriodoMatriculaRepository periodoMatriculaRepository;
     private final ProfessorRepository professorRepository;
     private final UsuarioRepository usuarioRepository;
+    private final MatriculaRepository matriculaRepository;
+    private final CurriculoRepository curriculoRepository;
     private final MatriculaService matriculaService;
     private final UsuarioService usuarioService;
 
@@ -57,6 +62,8 @@ public class SecretariaController {
             PeriodoMatriculaRepository periodoMatriculaRepository,
             ProfessorRepository professorRepository,
             UsuarioRepository usuarioRepository,
+            MatriculaRepository matriculaRepository,
+            CurriculoRepository curriculoRepository,
             MatriculaService matriculaService,
             UsuarioService usuarioService) {
         this.cursoRepository = cursoRepository;
@@ -65,8 +72,34 @@ public class SecretariaController {
         this.periodoMatriculaRepository = periodoMatriculaRepository;
         this.professorRepository = professorRepository;
         this.usuarioRepository = usuarioRepository;
+        this.matriculaRepository = matriculaRepository;
+        this.curriculoRepository = curriculoRepository;
         this.matriculaService = matriculaService;
         this.usuarioService = usuarioService;
+    }
+
+    /**
+     * Semestre de referencia para contagens: o do periodo aberto; se nao houver,
+     * o do periodo mais recente cadastrado.
+     */
+    private Semestre semestreReferencia() {
+        List<PeriodoMatricula> periodos = periodoMatriculaRepository.findAll();
+        return periodos.stream()
+                .filter(PeriodoMatricula::estaAberto)
+                .map(PeriodoMatricula::getSemestre)
+                .findFirst()
+                .orElseGet(() -> periodos.isEmpty()
+                        ? null
+                        : periodos.get(periodos.size() - 1).getSemestre());
+    }
+
+    private DisciplinaResponse disciplinaComInscritos(Disciplina d, Semestre semestre) {
+        if (semestre == null) {
+            return DisciplinaResponse.de(d, 0);
+        }
+        long ativas = matriculaRepository
+                .countByDisciplinaAndSemestreAndStatus(d, semestre, StatusMatricula.ATIVA);
+        return DisciplinaResponse.de(d, (int) ativas);
     }
 
     // ===== Usuarios =====
@@ -102,7 +135,10 @@ public class SecretariaController {
 
     @GetMapping("/disciplinas")
     public List<DisciplinaResponse> listarDisciplinas() {
-        return disciplinaRepository.findAll().stream().map(DisciplinaResponse::de).toList();
+        Semestre semestre = semestreReferencia();
+        return disciplinaRepository.findAll().stream()
+                .map(d -> disciplinaComInscritos(d, semestre))
+                .toList();
     }
 
     @PostMapping("/disciplinas")
@@ -170,6 +206,9 @@ public class SecretariaController {
 
         PeriodoMatricula periodo = periodoMatriculaRepository.findBySemestre(semestre)
                 .orElseGet(PeriodoMatricula::new);
+        if (periodo.isEncerrado()) {
+            throw new RegraNegocioException("O periodo deste semestre ja foi encerrado e nao pode ser redefinido.");
+        }
         periodo.setSemestre(semestre);
         periodo.setDataInicio(req.dataInicio());
         periodo.setDataFim(req.dataFim());
@@ -177,11 +216,11 @@ public class SecretariaController {
     }
 
     @PostMapping("/periodos/{id}/encerrar")
-    public ResponseEntity<Void> encerrarPeriodo(@PathVariable String id) {
+    public ResponseEntity<MatriculaService.ResultadoEncerramento> encerrarPeriodo(@PathVariable String id) {
         PeriodoMatricula periodo = periodoMatriculaRepository.findById(id)
                 .orElseThrow(() -> new RegraNegocioException("Periodo nao encontrado."));
-        matriculaService.processarFimDoPeriodo(periodo);
-        return ResponseEntity.noContent().build();
+        MatriculaService.ResultadoEncerramento resultado = matriculaService.processarFimDoPeriodo(periodo);
+        return ResponseEntity.ok(resultado);
     }
 
     private TipoDisciplina parseTipo(String tipo) {
