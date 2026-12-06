@@ -528,7 +528,7 @@ export default function Secretaria() {
 
         <section className="painel">
           <h2>Novo semestre</h2>
-          <form onSubmit={criarSemestre}>
+          <form onSubmit={salvarSemestre}>
             <label>
               Ano
               <input
