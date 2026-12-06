@@ -123,7 +123,9 @@ public class SecretariaController {
 
     @GetMapping("/professores")
     public List<UsuarioResponse> listarProfessores() {
-        return professorRepository.findAll().stream()
+        // A colecao "usuarios" guarda os tres perfis; filtra apenas Professores reais.
+        return usuarioRepository.findAll().stream()
+                .filter(u -> u instanceof Professor)
                 .map(UsuarioResponse::de)
                 .toList();
     }
