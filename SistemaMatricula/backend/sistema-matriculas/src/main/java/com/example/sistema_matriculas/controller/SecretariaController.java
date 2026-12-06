@@ -29,12 +29,16 @@ import com.example.sistema_matriculas.service.CurriculoService;
 import com.example.sistema_matriculas.service.MatriculaService;
 import com.example.sistema_matriculas.service.RegraNegocioException;
 import com.example.sistema_matriculas.service.UsuarioService;
+import com.example.sistema_matriculas.dto.UsuarioUpdateRequest;
 import jakarta.validation.Valid;
+import java.security.Principal;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -117,9 +121,28 @@ public class SecretariaController {
                 .toList();
     }
 
+    @GetMapping("/professores")
+    public List<UsuarioResponse> listarProfessores() {
+        return professorRepository.findAll().stream()
+                .map(UsuarioResponse::de)
+                .toList();
+    }
+
     @PostMapping("/usuarios")
     public ResponseEntity<UsuarioResponse> cadastrarUsuario(@Valid @RequestBody UsuarioRequest req) {
         return ResponseEntity.ok(UsuarioResponse.de(usuarioService.cadastrar(req)));
+    }
+
+    @PutMapping("/usuarios/{id}")
+    public ResponseEntity<UsuarioResponse> atualizarUsuario(
+            @PathVariable String id, @Valid @RequestBody UsuarioUpdateRequest req) {
+        return ResponseEntity.ok(UsuarioResponse.de(usuarioService.atualizar(id, req)));
+    }
+
+    @DeleteMapping("/usuarios/{id}")
+    public ResponseEntity<Void> excluirUsuario(@PathVariable String id, Principal principal) {
+        usuarioService.excluir(id, principal.getName());
+        return ResponseEntity.noContent().build();
     }
 
     // ===== Curriculos =====
@@ -163,6 +186,26 @@ public class SecretariaController {
         return ResponseEntity.ok(cursoRepository.save(curso));
     }
 
+    @PutMapping("/cursos/{id}")
+    public ResponseEntity<Curso> atualizarCurso(@PathVariable String id, @Valid @RequestBody CursoRequest req) {
+        Curso curso = cursoRepository.findById(id)
+                .orElseThrow(() -> new RegraNegocioException("Curso nao encontrado."));
+        curso.setNome(req.nome());
+        curso.setCreditos(req.creditos());
+        return ResponseEntity.ok(cursoRepository.save(curso));
+    }
+
+    @DeleteMapping("/cursos/{id}")
+    public ResponseEntity<Void> excluirCurso(@PathVariable String id) {
+        Curso curso = cursoRepository.findById(id)
+                .orElseThrow(() -> new RegraNegocioException("Curso nao encontrado."));
+        if (disciplinaRepository.existsByCurso(curso)) {
+            throw new RegraNegocioException("Curso possui disciplinas vinculadas.");
+        }
+        cursoRepository.delete(curso);
+        return ResponseEntity.noContent().build();
+    }
+
     // ===== Disciplinas =====
 
     @GetMapping("/disciplinas")
@@ -176,6 +219,34 @@ public class SecretariaController {
     @PostMapping("/disciplinas")
     public ResponseEntity<DisciplinaResponse> criarDisciplina(@Valid @RequestBody DisciplinaRequest req) {
         Disciplina disciplina = new Disciplina();
+        preencherDisciplina(disciplina, req);
+        return ResponseEntity.ok(DisciplinaResponse.de(disciplinaRepository.save(disciplina)));
+    }
+
+    @PutMapping("/disciplinas/{id}")
+    public ResponseEntity<DisciplinaResponse> atualizarDisciplina(
+            @PathVariable String id, @Valid @RequestBody DisciplinaRequest req) {
+        Disciplina disciplina = disciplinaRepository.findById(id)
+                .orElseThrow(() -> new RegraNegocioException("Disciplina nao encontrada."));
+        preencherDisciplina(disciplina, req);
+        return ResponseEntity.ok(DisciplinaResponse.de(disciplinaRepository.save(disciplina)));
+    }
+
+    @DeleteMapping("/disciplinas/{id}")
+    public ResponseEntity<Void> excluirDisciplina(@PathVariable String id) {
+        Disciplina disciplina = disciplinaRepository.findById(id)
+                .orElseThrow(() -> new RegraNegocioException("Disciplina nao encontrada."));
+        if (matriculaRepository.existsByDisciplina(disciplina)) {
+            throw new RegraNegocioException("Disciplina possui matriculas vinculadas.");
+        }
+        if (curriculoRepository.existsByDisciplinasContaining(disciplina)) {
+            throw new RegraNegocioException("Disciplina esta em um curriculo; remova-a do curriculo primeiro.");
+        }
+        disciplinaRepository.delete(disciplina);
+        return ResponseEntity.noContent().build();
+    }
+
+    private void preencherDisciplina(Disciplina disciplina, DisciplinaRequest req) {
         disciplina.setNome(req.nome());
         disciplina.setCreditos(req.creditos());
         disciplina.setTipo(parseTipo(req.tipo()));
@@ -184,14 +255,16 @@ public class SecretariaController {
             Curso curso = cursoRepository.findById(req.cursoId())
                     .orElseThrow(() -> new RegraNegocioException("Curso nao encontrado."));
             disciplina.setCurso(curso);
+        } else {
+            disciplina.setCurso(null);
         }
         if (req.professorId() != null && !req.professorId().isBlank()) {
             Professor professor = professorRepository.findById(req.professorId())
                     .orElseThrow(() -> new RegraNegocioException("Professor nao encontrado."));
             disciplina.setProfessor(professor);
+        } else {
+            disciplina.setProfessor(null);
         }
-
-        return ResponseEntity.ok(DisciplinaResponse.de(disciplinaRepository.save(disciplina)));
     }
 
     /**
@@ -219,6 +292,29 @@ public class SecretariaController {
         semestre.setAno(req.ano());
         semestre.setPeriodo(req.periodo());
         return ResponseEntity.ok(semestreRepository.save(semestre));
+    }
+
+    @PutMapping("/semestres/{id}")
+    public ResponseEntity<Semestre> atualizarSemestre(@PathVariable String id, @Valid @RequestBody SemestreRequest req) {
+        Semestre semestre = semestreRepository.findById(id)
+                .orElseThrow(() -> new RegraNegocioException("Semestre nao encontrado."));
+        semestre.setAno(req.ano());
+        semestre.setPeriodo(req.periodo());
+        return ResponseEntity.ok(semestreRepository.save(semestre));
+    }
+
+    @DeleteMapping("/semestres/{id}")
+    public ResponseEntity<Void> excluirSemestre(@PathVariable String id) {
+        Semestre semestre = semestreRepository.findById(id)
+                .orElseThrow(() -> new RegraNegocioException("Semestre nao encontrado."));
+        if (periodoMatriculaRepository.existsBySemestre(semestre)) {
+            throw new RegraNegocioException("Semestre possui periodo de matriculas vinculado.");
+        }
+        if (curriculoRepository.existsBySemestre(semestre)) {
+            throw new RegraNegocioException("Semestre possui curriculo vinculado.");
+        }
+        semestreRepository.delete(semestre);
+        return ResponseEntity.noContent().build();
     }
 
     // ===== Periodos de matricula =====

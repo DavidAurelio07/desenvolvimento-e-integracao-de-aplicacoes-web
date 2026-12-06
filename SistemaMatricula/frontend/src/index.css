@@ -610,3 +610,11 @@ label select {
 .checkbox-item input {
   width: auto;
 }
+
+/* ===== Botao secundario ===== */
+.btn-secundario {
+  background: #64748b;
+}
+.btn-secundario:hover {
+  background: #475569;
+}

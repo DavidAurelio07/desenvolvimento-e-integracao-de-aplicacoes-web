@@ -10,8 +10,15 @@ export default function Secretaria() {
   const [periodos, setPeriodos] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
   const [curriculos, setCurriculos] = useState([]);
+  const [professores, setProfessores] = useState([]);
   const [mensagem, setMensagem] = useState(null);
   const [erro, setErro] = useState(null);
+
+  // ids em edição (null = criando)
+  const [editCurso, setEditCurso] = useState(null);
+  const [editDisciplina, setEditDisciplina] = useState(null);
+  const [editSemestre, setEditSemestre] = useState(null);
+  const [editUsuario, setEditUsuario] = useState(null);
 
   // Formularios
   const [curso, setCurso] = useState({ nome: "", creditos: 0 });
@@ -20,6 +27,7 @@ export default function Secretaria() {
     creditos: 0,
     tipo: "OBRIGATORIA",
     cursoId: "",
+    professorId: "",
   });
   const [semestre, setSemestre] = useState(() => ({
     ano: new Date().getFullYear(),
@@ -45,13 +53,14 @@ export default function Secretaria() {
   async function carregar() {
     setErro(null);
     try {
-      const [c, d, s, p, u, cur] = await Promise.all([
+      const [c, d, s, p, u, cur, prof] = await Promise.all([
         api.get("/api/secretaria/cursos"),
         api.get("/api/secretaria/disciplinas"),
         api.get("/api/secretaria/semestres"),
         api.get("/api/secretaria/periodos"),
         api.get("/api/secretaria/usuarios"),
         api.get("/api/secretaria/curriculos"),
+        api.get("/api/secretaria/professores"),
       ]);
       setCursos(c);
       setDisciplinas(d);
@@ -59,6 +68,7 @@ export default function Secretaria() {
       setPeriodos(p);
       setUsuarios(u);
       setCurriculos(cur);
+      setProfessores(prof);
     } catch (err) {
       setErro(err.message);
     }
@@ -84,41 +94,85 @@ export default function Secretaria() {
     }
   }
 
-  const criarCurso = (e) => {
+  // ===== Curso: criar/editar/excluir =====
+  const salvarCurso = (e) => {
     e.preventDefault();
-    executar(
-      () => api.post("/api/secretaria/cursos", {
-        nome: curso.nome,
-        creditos: Number(curso.creditos),
-      }),
-      "Curso criado.",
-    ).then(() => setCurso({ nome: "", creditos: 0 }));
+    const corpo = { nome: curso.nome, creditos: Number(curso.creditos) };
+    const req = editCurso
+      ? () => api.put(`/api/secretaria/cursos/${editCurso}`, corpo)
+      : () => api.post("/api/secretaria/cursos", corpo);
+    executar(req, editCurso ? "Curso atualizado." : "Curso criado.").then(() => {
+      setCurso({ nome: "", creditos: 0 });
+      setEditCurso(null);
+    });
   };
 
-  const criarDisciplina = (e) => {
-    e.preventDefault();
-    executar(
-      () => api.post("/api/secretaria/disciplinas", {
-        nome: disciplina.nome,
-        creditos: Number(disciplina.creditos),
-        tipo: disciplina.tipo,
-        cursoId: disciplina.cursoId || null,
-      }),
-      "Disciplina criada.",
-    ).then(() =>
-      setDisciplina({ nome: "", creditos: 0, tipo: "OBRIGATORIA", cursoId: "" }),
-    );
+  const editarCurso = (c) => {
+    setEditCurso(c.id);
+    setCurso({ nome: c.nome, creditos: c.creditos });
   };
 
-  const criarSemestre = (e) => {
+  const excluirCurso = (id) => {
+    if (!window.confirm("Excluir este curso?")) return;
+    executar(() => api.del(`/api/secretaria/cursos/${id}`), "Curso excluído.");
+  };
+
+  // ===== Disciplina: criar/editar/excluir =====
+  const salvarDisciplina = (e) => {
     e.preventDefault();
-    executar(
-      () => api.post("/api/secretaria/semestres", {
-        ano: Number(semestre.ano),
-        periodo: Number(semestre.periodo),
-      }),
-      "Semestre criado.",
-    );
+    const corpo = {
+      nome: disciplina.nome,
+      creditos: Number(disciplina.creditos),
+      tipo: disciplina.tipo,
+      cursoId: disciplina.cursoId || null,
+      professorId: disciplina.professorId || null,
+    };
+    const req = editDisciplina
+      ? () => api.put(`/api/secretaria/disciplinas/${editDisciplina}`, corpo)
+      : () => api.post("/api/secretaria/disciplinas", corpo);
+    executar(req, editDisciplina ? "Disciplina atualizada." : "Disciplina criada.").then(() => {
+      setDisciplina({ nome: "", creditos: 0, tipo: "OBRIGATORIA", cursoId: "", professorId: "" });
+      setEditDisciplina(null);
+    });
+  };
+
+  const editarDisciplina = (d) => {
+    setEditDisciplina(d.id);
+    const original = disciplinas.find((x) => x.id === d.id) || d;
+    setDisciplina({
+      nome: original.nome,
+      creditos: original.creditos,
+      tipo: original.tipo,
+      cursoId: "",
+      professorId: original.professorId || "",
+    });
+  };
+
+  const excluirDisciplina = (id) => {
+    if (!window.confirm("Excluir esta disciplina?")) return;
+    executar(() => api.del(`/api/secretaria/disciplinas/${id}`), "Disciplina excluída.");
+  };
+
+  // ===== Semestre: criar/editar/excluir =====
+  const salvarSemestre = (e) => {
+    e.preventDefault();
+    const corpo = { ano: Number(semestre.ano), periodo: Number(semestre.periodo) };
+    const req = editSemestre
+      ? () => api.put(`/api/secretaria/semestres/${editSemestre}`, corpo)
+      : () => api.post("/api/secretaria/semestres", corpo);
+    executar(req, editSemestre ? "Semestre atualizado." : "Semestre criado.").then(() => {
+      setEditSemestre(null);
+    });
+  };
+
+  const editarSemestre = (s) => {
+    setEditSemestre(s.id);
+    setSemestre({ ano: s.ano, periodo: s.periodo });
+  };
+
+  const excluirSemestre = (id) => {
+    if (!window.confirm("Excluir este semestre?")) return;
+    executar(() => api.del(`/api/secretaria/semestres/${id}`), "Semestre excluído.");
   };
 
   const abrirPeriodo = (e) => {
@@ -196,20 +250,41 @@ export default function Secretaria() {
     );
   };
 
-  const cadastrarUsuario = (e) => {
+  const salvarUsuario = (e) => {
     e.preventDefault();
-    executar(
-      () => api.post("/api/secretaria/usuarios", {
-        nome: usuario.nome,
-        login: usuario.login,
-        senha: usuario.senha,
-        papel: usuario.papel,
-        cursoId: usuario.papel === "ALUNO" ? usuario.cursoId || null : null,
-      }),
-      "Usuário cadastrado.",
-    ).then(() =>
-      setUsuario({ nome: "", login: "", senha: "", papel: "ALUNO", cursoId: "" }),
-    );
+    const req = editUsuario
+      ? () => api.put(`/api/secretaria/usuarios/${editUsuario}`, {
+          nome: usuario.nome,
+          senha: usuario.senha || null,
+          cursoId: usuario.papel === "ALUNO" ? usuario.cursoId || null : null,
+        })
+      : () => api.post("/api/secretaria/usuarios", {
+          nome: usuario.nome,
+          login: usuario.login,
+          senha: usuario.senha,
+          papel: usuario.papel,
+          cursoId: usuario.papel === "ALUNO" ? usuario.cursoId || null : null,
+        });
+    executar(req, editUsuario ? "Usuário atualizado." : "Usuário cadastrado.").then(() => {
+      setUsuario({ nome: "", login: "", senha: "", papel: "ALUNO", cursoId: "" });
+      setEditUsuario(null);
+    });
+  };
+
+  const editarUsuario = (u) => {
+    setEditUsuario(u.id);
+    setUsuario({
+      nome: u.nome,
+      login: u.login,
+      senha: "",
+      papel: u.papel,
+      cursoId: "",
+    });
+  };
+
+  const excluirUsuario = (id) => {
+    if (!window.confirm("Excluir este usuário?")) return;
+    executar(() => api.del(`/api/secretaria/usuarios/${id}`), "Usuário excluído.");
   };
 
   return (
@@ -222,8 +297,8 @@ export default function Secretaria() {
 
       <div className="grid-admin">
         <section className="painel">
-          <h2>Novo usuário</h2>
-          <form onSubmit={cadastrarUsuario}>
+          <h2>{editUsuario ? "Editar usuário" : "Novo usuário"}</h2>
+          <form onSubmit={salvarUsuario}>
             <label>
               Nome
               <input
@@ -242,17 +317,18 @@ export default function Secretaria() {
                   setUsuario({ ...usuario, login: e.target.value })
                 }
                 required
+                disabled={!!editUsuario}
               />
             </label>
             <label>
-              Senha
+              Senha {editUsuario && <small>(deixe em branco para manter)</small>}
               <input
                 type="password"
                 value={usuario.senha}
                 onChange={(e) =>
                   setUsuario({ ...usuario, senha: e.target.value })
                 }
-                required
+                required={!editUsuario}
               />
             </label>
             <label>
@@ -262,6 +338,7 @@ export default function Secretaria() {
                 onChange={(e) =>
                   setUsuario({ ...usuario, papel: e.target.value })
                 }
+                disabled={!!editUsuario}
               >
                 <option value="ALUNO">Aluno</option>
                 <option value="PROFESSOR">Professor</option>
@@ -286,7 +363,21 @@ export default function Secretaria() {
                 </select>
               </label>
             )}
-            <button type="submit">Cadastrar usuário</button>
+            <button type="submit">
+              {editUsuario ? "Salvar alterações" : "Cadastrar usuário"}
+            </button>
+            {editUsuario && (
+              <button
+                type="button"
+                className="btn-secundario btn-inline"
+                onClick={() => {
+                  setEditUsuario(null);
+                  setUsuario({ nome: "", login: "", senha: "", papel: "ALUNO", cursoId: "" });
+                }}
+              >
+                Cancelar
+              </button>
+            )}
           </form>
           <p className="dica">
             A matrícula do aluno é gerada automaticamente.
@@ -294,8 +385,8 @@ export default function Secretaria() {
         </section>
 
         <section className="painel">
-          <h2>Novo curso</h2>
-          <form onSubmit={criarCurso}>
+          <h2>{editCurso ? "Editar curso" : "Novo curso"}</h2>
+          <form onSubmit={salvarCurso}>
             <label>
               Nome
               <input
@@ -316,20 +407,41 @@ export default function Secretaria() {
                 required
               />
             </label>
-            <button type="submit">Criar curso</button>
+            <button type="submit">{editCurso ? "Salvar" : "Criar curso"}</button>
+            {editCurso && (
+              <button
+                type="button"
+                className="btn-secundario btn-inline"
+                onClick={() => {
+                  setEditCurso(null);
+                  setCurso({ nome: "", creditos: 0 });
+                }}
+              >
+                Cancelar
+              </button>
+            )}
           </form>
           <ul className="lista-simples">
             {cursos.map((c) => (
               <li key={c.id}>
                 {c.nome} ({c.creditos} cr.)
+                <button className="btn-inline" onClick={() => editarCurso(c)}>
+                  Editar
+                </button>
+                <button
+                  className="btn-perigo btn-inline"
+                  onClick={() => excluirCurso(c.id)}
+                >
+                  Excluir
+                </button>
               </li>
             ))}
           </ul>
         </section>
 
         <section className="painel">
-          <h2>Nova disciplina</h2>
-          <form onSubmit={criarDisciplina}>
+          <h2>{editDisciplina ? "Editar disciplina" : "Nova disciplina"}</h2>
+          <form onSubmit={salvarDisciplina}>
             <label>
               Nome
               <input
@@ -380,7 +492,37 @@ export default function Secretaria() {
                 ))}
               </select>
             </label>
-            <button type="submit">Criar disciplina</button>
+            <label>
+              Professor
+              <select
+                value={disciplina.professorId}
+                onChange={(e) =>
+                  setDisciplina({ ...disciplina, professorId: e.target.value })
+                }
+              >
+                <option value="">(nenhum)</option>
+                {professores.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.nome}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="submit">
+              {editDisciplina ? "Salvar" : "Criar disciplina"}
+            </button>
+            {editDisciplina && (
+              <button
+                type="button"
+                className="btn-secundario btn-inline"
+                onClick={() => {
+                  setEditDisciplina(null);
+                  setDisciplina({ nome: "", creditos: 0, tipo: "OBRIGATORIA", cursoId: "", professorId: "" });
+                }}
+              >
+                Cancelar
+              </button>
+            )}
           </form>
         </section>
 
@@ -411,12 +553,33 @@ export default function Secretaria() {
                 required
               />
             </label>
-            <button type="submit">Criar semestre</button>
+            <button type="submit">{editSemestre ? "Salvar" : "Criar semestre"}</button>
+            {editSemestre && (
+              <button
+                type="button"
+                className="btn-secundario btn-inline"
+                onClick={() => {
+                  setEditSemestre(null);
+                  setSemestre({ ano: new Date().getFullYear(), periodo: 1 });
+                }}
+              >
+                Cancelar
+              </button>
+            )}
           </form>
           <ul className="lista-simples">
             {semestres.map((s) => (
               <li key={s.id}>
                 {s.ano}/{s.periodo}
+                <button className="btn-inline" onClick={() => editarSemestre(s)}>
+                  Editar
+                </button>
+                <button
+                  className="btn-perigo btn-inline"
+                  onClick={() => excluirSemestre(s.id)}
+                >
+                  Excluir
+                </button>
               </li>
             ))}
           </ul>
@@ -564,10 +727,19 @@ export default function Secretaria() {
                 </td>
                 <td>
                   {d.status === "CANCELADA" && (
-                    <button onClick={() => reabrirDisciplina(d.id)}>
+                    <button className="btn-inline" onClick={() => reabrirDisciplina(d.id)}>
                       Reabrir
                     </button>
                   )}
+                  <button className="btn-inline" onClick={() => editarDisciplina(d)}>
+                    Editar
+                  </button>
+                  <button
+                    className="btn-perigo btn-inline"
+                    onClick={() => excluirDisciplina(d.id)}
+                  >
+                    Excluir
+                  </button>
                 </td>
               </tr>
             ))}
@@ -587,6 +759,7 @@ export default function Secretaria() {
                 <th>Papel</th>
                 <th>Matrícula</th>
                 <th>Curso</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
@@ -597,6 +770,17 @@ export default function Secretaria() {
                   <td>{ROTULO_PAPEL[u.papel] || u.papel}</td>
                   <td>{u.numeroMatricula || "—"}</td>
                   <td>{u.cursoNome || "—"}</td>
+                  <td>
+                    <button className="btn-inline" onClick={() => editarUsuario(u)}>
+                      Editar
+                    </button>
+                    <button
+                      className="btn-perigo btn-inline"
+                      onClick={() => excluirUsuario(u.id)}
+                    >
+                      Excluir
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>

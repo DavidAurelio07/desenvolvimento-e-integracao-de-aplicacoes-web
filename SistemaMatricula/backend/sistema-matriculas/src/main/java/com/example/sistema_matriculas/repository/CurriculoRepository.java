@@ -10,5 +10,7 @@ public interface CurriculoRepository extends MongoRepository<Curriculo, String> 
 
     Optional<Curriculo> findBySemestre(Semestre semestre);
 
+    boolean existsBySemestre(Semestre semestre);
+
     boolean existsByDisciplinasContaining(Disciplina disciplina);
 }

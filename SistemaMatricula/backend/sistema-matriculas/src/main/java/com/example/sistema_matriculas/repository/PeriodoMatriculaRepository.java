@@ -8,4 +8,6 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 public interface PeriodoMatriculaRepository extends MongoRepository<PeriodoMatricula, String> {
 
     Optional<PeriodoMatricula> findBySemestre(Semestre semestre);
+
+    boolean existsBySemestre(Semestre semestre);
 }
