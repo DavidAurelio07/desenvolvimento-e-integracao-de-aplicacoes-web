@@ -359,21 +359,15 @@ SistemaMatricula
 
 ## 🎥 Demonstração
 
-> [!WARNING]
-> Dê preferência a hospedar as imagens em um **CDN** ou no **GitHub** para que não quebrem.
-
 ### 🌐 Aplicação Web
 
 Para melhor visualização, as telas principais estão organizadas lado a lado.
 
-| Tela | Captura de Tela |
+| Login | Área do Aluno (matrícula) |
 | :---: | :---: |
-| **Login** | **Área do Aluno (matrícula)** |
-| _print aqui_ | _print aqui_ |
+| <img width="1864" height="923" alt="Tela de Login" src="https://github.com/user-attachments/assets/15787a08-db2e-44b1-9277-c723ce3c3664" /> | <img width="1113" height="874" alt="Área do Aluno" src="https://github.com/user-attachments/assets/bd002fad-bf7f-4102-b5b9-fd871d4164ef" /> |
 | **Área do Professor (turmas)** | **Área da Secretaria (administração)** |
-| _print aqui_ | _print aqui_ |
-
-> Substitua os espaços `_print aqui_` por capturas de tela do sistema em funcionamento.
+| <img width="1188" height="794" alt="Área do Professor" src="https://github.com/user-attachments/assets/1cda2c9a-9c8f-4457-b4b3-3205d4e5e0f8" /> | <img width="1115" height="921" alt="Área da Secretaria" src="https://github.com/user-attachments/assets/a6cc8725-8140-4dc0-81d9-b62b517a54b6" /> |
 
 ---
 
