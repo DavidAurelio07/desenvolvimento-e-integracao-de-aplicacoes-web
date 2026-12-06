@@ -140,6 +140,13 @@ export default function Aluno() {
 
           <section className="painel">
             <h2>Disciplinas disponíveis</h2>
+            {semestre && disciplinas.length === 0 && (
+              <p className="vazio">
+                Ainda não há disciplinas no currículo deste semestre. Aguarde a
+                secretaria publicar o currículo.
+              </p>
+            )}
+            {disciplinas.length > 0 && (
             <div className="tabela-rolagem">
             <table className="tabela">
               <thead>
@@ -190,6 +197,7 @@ export default function Aluno() {
               </tbody>
             </table>
             </div>
+            )}
           </section>
 
           <section className="painel">

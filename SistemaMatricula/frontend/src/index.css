@@ -586,3 +586,27 @@ label select {
     transition: none !important;
   }
 }
+
+/* ===== Checkbox de curriculo ===== */
+.checkbox-grupo {
+  border: 1px solid var(--cinza-borda);
+  border-radius: 8px;
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.checkbox-grupo legend {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #475569;
+  padding: 0 0.4rem;
+}
+.checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 400;
+  margin-bottom: 0.35rem;
+}
+.checkbox-item input {
+  width: auto;
+}

@@ -7,9 +7,12 @@ import com.example.sistema_matriculas.model.Aluno;
 import com.example.sistema_matriculas.model.Disciplina;
 import com.example.sistema_matriculas.model.Matricula;
 import com.example.sistema_matriculas.model.Semestre;
-import com.example.sistema_matriculas.model.enums.StatusDisciplina;
+import com.example.sistema_matriculas.model.Curriculo;
 import com.example.sistema_matriculas.model.PeriodoMatricula;
+import com.example.sistema_matriculas.model.enums.StatusDisciplina;
+import com.example.sistema_matriculas.model.enums.StatusMatricula;
 import com.example.sistema_matriculas.repository.AlunoRepository;
+import com.example.sistema_matriculas.repository.CurriculoRepository;
 import com.example.sistema_matriculas.repository.DisciplinaRepository;
 import com.example.sistema_matriculas.repository.MatriculaRepository;
 import com.example.sistema_matriculas.repository.PeriodoMatriculaRepository;
@@ -40,6 +43,7 @@ public class MatriculaController {
     private final DisciplinaRepository disciplinaRepository;
     private final SemestreRepository semestreRepository;
     private final PeriodoMatriculaRepository periodoMatriculaRepository;
+    private final CurriculoRepository curriculoRepository;
     private final AlunoRepository alunoRepository;
 
     public MatriculaController(
@@ -48,12 +52,14 @@ public class MatriculaController {
             DisciplinaRepository disciplinaRepository,
             SemestreRepository semestreRepository,
             PeriodoMatriculaRepository periodoMatriculaRepository,
+            CurriculoRepository curriculoRepository,
             AlunoRepository alunoRepository) {
         this.matriculaService = matriculaService;
         this.matriculaRepository = matriculaRepository;
         this.disciplinaRepository = disciplinaRepository;
         this.semestreRepository = semestreRepository;
         this.periodoMatriculaRepository = periodoMatriculaRepository;
+        this.curriculoRepository = curriculoRepository;
         this.alunoRepository = alunoRepository;
     }
 
@@ -71,11 +77,33 @@ public class MatriculaController {
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
+    /**
+     * Disciplinas disponiveis para matricula: apenas as do curriculo do semestre
+     * cujo periodo esta aberto. Lista vazia se nao houver periodo aberto ou curriculo.
+     */
     @GetMapping("/disciplinas")
     public List<DisciplinaResponse> disciplinasDisponiveis() {
-        return disciplinaRepository.findAll().stream()
+        Semestre semestre = periodoMatriculaRepository.findAll().stream()
+                .filter(PeriodoMatricula::estaAberto)
+                .map(PeriodoMatricula::getSemestre)
+                .findFirst()
+                .orElse(null);
+
+        if (semestre == null) {
+            return List.of();
+        }
+
+        List<Disciplina> doCurriculo = curriculoRepository.findBySemestre(semestre)
+                .map(Curriculo::getDisciplinas)
+                .orElseGet(List::of);
+
+        return doCurriculo.stream()
                 .filter(d -> d.getStatus() != StatusDisciplina.CANCELADA)
-                .map(DisciplinaResponse::de)
+                .map(d -> {
+                    long ativas = matriculaRepository
+                            .countByDisciplinaAndSemestreAndStatus(d, semestre, StatusMatricula.ATIVA);
+                    return DisciplinaResponse.de(d, (int) ativas);
+                })
                 .toList();
     }
 

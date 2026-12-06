@@ -9,6 +9,7 @@ export default function Secretaria() {
   const [semestres, setSemestres] = useState([]);
   const [periodos, setPeriodos] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
+  const [curriculos, setCurriculos] = useState([]);
   const [mensagem, setMensagem] = useState(null);
   const [erro, setErro] = useState(null);
 
@@ -36,22 +37,28 @@ export default function Secretaria() {
     papel: "ALUNO",
     cursoId: "",
   });
+  const [curriculo, setCurriculo] = useState({
+    semestreId: "",
+    disciplinaIds: [],
+  });
 
   async function carregar() {
     setErro(null);
     try {
-      const [c, d, s, p, u] = await Promise.all([
+      const [c, d, s, p, u, cur] = await Promise.all([
         api.get("/api/secretaria/cursos"),
         api.get("/api/secretaria/disciplinas"),
         api.get("/api/secretaria/semestres"),
         api.get("/api/secretaria/periodos"),
         api.get("/api/secretaria/usuarios"),
+        api.get("/api/secretaria/curriculos"),
       ]);
       setCursos(c);
       setDisciplinas(d);
       setSemestres(s);
       setPeriodos(p);
       setUsuarios(u);
+      setCurriculos(cur);
     } catch (err) {
       setErro(err.message);
     }
@@ -156,6 +163,38 @@ export default function Secretaria() {
       () => api.post(`/api/secretaria/disciplinas/${id}/reabrir`),
       "Disciplina reaberta.",
     );
+
+  function alternarDisciplinaCurriculo(id) {
+    setCurriculo((c) => {
+      const marcada = c.disciplinaIds.includes(id);
+      return {
+        ...c,
+        disciplinaIds: marcada
+          ? c.disciplinaIds.filter((x) => x !== id)
+          : [...c.disciplinaIds, id],
+      };
+    });
+  }
+
+  // Ao escolher um semestre no currículo, pré-carrega as disciplinas já incluídas.
+  function selecionarSemestreCurriculo(semestreId) {
+    const existente = curriculos.find((c) => c.semestreId === semestreId);
+    setCurriculo({
+      semestreId,
+      disciplinaIds: existente ? existente.disciplinaIds : [],
+    });
+  }
+
+  const gerarCurriculo = (e) => {
+    e.preventDefault();
+    executar(
+      () => api.post("/api/secretaria/curriculos", {
+        semestreId: curriculo.semestreId,
+        disciplinaIds: curriculo.disciplinaIds,
+      }),
+      "Currículo do semestre salvo.",
+    );
+  };
 
   const cadastrarUsuario = (e) => {
     e.preventDefault();
@@ -446,6 +485,53 @@ export default function Secretaria() {
                 </li>
               );
             })}
+          </ul>
+        </section>
+
+        <section className="painel">
+          <h2>Currículo do semestre</h2>
+          <form onSubmit={gerarCurriculo}>
+            <label>
+              Semestre
+              <select
+                value={curriculo.semestreId}
+                onChange={(e) => selecionarSemestreCurriculo(e.target.value)}
+                required
+              >
+                <option value="">Selecione...</option>
+                {semestres.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.ano}/{s.periodo}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <fieldset className="checkbox-grupo">
+              <legend>Disciplinas do currículo</legend>
+              {disciplinas.length === 0 && (
+                <p className="vazio">Cadastre disciplinas primeiro.</p>
+              )}
+              {disciplinas.map((d) => (
+                <label key={d.id} className="checkbox-item">
+                  <input
+                    type="checkbox"
+                    checked={curriculo.disciplinaIds.includes(d.id)}
+                    onChange={() => alternarDisciplinaCurriculo(d.id)}
+                  />
+                  {d.nome}
+                </label>
+              ))}
+            </fieldset>
+            <button type="submit" disabled={!curriculo.semestreId}>
+              Salvar currículo
+            </button>
+          </form>
+          <ul className="lista-simples">
+            {curriculos.map((c) => (
+              <li key={c.id}>
+                <strong>{c.semestreRotulo}</strong>: {c.disciplinaNomes.join(", ") || "sem disciplinas"}
+              </li>
+            ))}
           </ul>
         </section>
       </div>

@@ -23,6 +23,9 @@ import com.example.sistema_matriculas.repository.PeriodoMatriculaRepository;
 import com.example.sistema_matriculas.repository.ProfessorRepository;
 import com.example.sistema_matriculas.repository.SemestreRepository;
 import com.example.sistema_matriculas.repository.UsuarioRepository;
+import com.example.sistema_matriculas.dto.CurriculoRequest;
+import com.example.sistema_matriculas.dto.CurriculoResponse;
+import com.example.sistema_matriculas.service.CurriculoService;
 import com.example.sistema_matriculas.service.MatriculaService;
 import com.example.sistema_matriculas.service.RegraNegocioException;
 import com.example.sistema_matriculas.service.UsuarioService;
@@ -53,6 +56,7 @@ public class SecretariaController {
     private final MatriculaRepository matriculaRepository;
     private final CurriculoRepository curriculoRepository;
     private final MatriculaService matriculaService;
+    private final CurriculoService curriculoService;
     private final UsuarioService usuarioService;
 
     public SecretariaController(
@@ -65,6 +69,7 @@ public class SecretariaController {
             MatriculaRepository matriculaRepository,
             CurriculoRepository curriculoRepository,
             MatriculaService matriculaService,
+            CurriculoService curriculoService,
             UsuarioService usuarioService) {
         this.cursoRepository = cursoRepository;
         this.disciplinaRepository = disciplinaRepository;
@@ -75,6 +80,7 @@ public class SecretariaController {
         this.matriculaRepository = matriculaRepository;
         this.curriculoRepository = curriculoRepository;
         this.matriculaService = matriculaService;
+        this.curriculoService = curriculoService;
         this.usuarioService = usuarioService;
     }
 
@@ -114,6 +120,32 @@ public class SecretariaController {
     @PostMapping("/usuarios")
     public ResponseEntity<UsuarioResponse> cadastrarUsuario(@Valid @RequestBody UsuarioRequest req) {
         return ResponseEntity.ok(UsuarioResponse.de(usuarioService.cadastrar(req)));
+    }
+
+    // ===== Curriculos =====
+
+    @GetMapping("/curriculos")
+    public List<CurriculoResponse> listarCurriculos() {
+        return curriculoRepository.findAll().stream()
+                .map(CurriculoResponse::de)
+                .toList();
+    }
+
+    @PostMapping("/curriculos")
+    public ResponseEntity<CurriculoResponse> gerarCurriculo(@Valid @RequestBody CurriculoRequest req) {
+        Semestre semestre = semestreRepository.findById(req.semestreId())
+                .orElseThrow(() -> new RegraNegocioException("Semestre nao encontrado."));
+
+        List<Disciplina> disciplinas = new java.util.ArrayList<>();
+        if (req.disciplinaIds() != null) {
+            for (String id : req.disciplinaIds()) {
+                Disciplina d = disciplinaRepository.findById(id)
+                        .orElseThrow(() -> new RegraNegocioException("Disciplina nao encontrada: " + id));
+                disciplinas.add(d);
+            }
+        }
+
+        return ResponseEntity.ok(CurriculoResponse.de(curriculoService.gerarCurriculo(semestre, disciplinas)));
     }
 
     // ===== Cursos =====
