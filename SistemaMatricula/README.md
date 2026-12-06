@@ -33,6 +33,7 @@
 
 - [Links Úteis](#-links-úteis)
 - [Sobre o Projeto](#-sobre-o-projeto)
+- [Histórias de Usuário](#-histórias-de-usuário)
 - [Funcionalidades Principais](#-funcionalidades-principais)
 - [Tecnologias Utilizadas](#-tecnologias-utilizadas)
 - [Arquitetura](#-arquitetura)
@@ -101,6 +102,47 @@ Uma universidade pretende informatizar seu sistema de matrículas. A **secretari
 
 > [!NOTE]
 > Todos os usuários acessam o sistema por **login e senha**. O papel é definido pela secretaria no cadastro, nunca escolhido pelo próprio usuário, e as rotas são protegidas por perfil.
+
+---
+
+## 📖 Histórias de Usuário
+
+Histórias que orientaram a análise do sistema, agrupadas por perfil. Cada história corresponde a um caso de uso do diagrama (UC01–UC14) e às regras de negócio (RN03–RN08).
+
+### 🔐 Todos os usuários
+
+- **US01 — Autenticação (UC01):** Como **usuário do sistema** (aluno, professor ou secretaria), quero **entrar com meu login e senha**, para **acessar as funcionalidades do meu perfil com segurança**.
+  - *Critérios:* a senha é validada (hash); login inválido ou senha errada retornam erro; cada perfil só acessa as telas e operações permitidas a ele.
+
+### 🎓 Aluno
+
+- **US02 — Consultar disciplinas disponíveis (UC09/UC06):** Como **aluno**, quero **ver as disciplinas do currículo do semestre com período de matrículas aberto**, para **escolher em quais me matricular**.
+  - *Critérios:* só aparecem disciplinas do currículo do semestre cujo período está aberto; disciplinas canceladas não aparecem.
+- **US03 — Matricular em disciplina (UC09):** Como **aluno**, quero **me matricular em disciplinas obrigatórias e optativas**, para **montar minha grade do semestre**.
+  - *Critérios (RN03, RN04, RN05):* no máximo **4 obrigatórias + 2 optativas** por semestre; apenas com o período **aberto**; a disciplina não pode estar **lotada** (limite de 60) nem cancelada; não é permitida matrícula duplicada.
+- **US04 — Cancelar matrícula (UC10):** Como **aluno**, quero **cancelar uma matrícula minha**, para **ajustar minha grade durante o período**.
+  - *Critérios (RN04):* o cancelamento só é permitido com o período **aberto**; o aluno só cancela matrículas próprias.
+- **US05 — Consultar minhas matrículas (UC11):** Como **aluno**, quero **ver minhas matrículas do semestre e sua situação**, para **acompanhar minha grade e os limites usados (4+2)**.
+
+### 👨‍🏫 Professor
+
+- **US06 — Consultar minhas turmas (RN08):** Como **professor**, quero **ver apenas as disciplinas que leciono**, para **acompanhar minhas turmas**.
+  - *Critérios:* o professor vê somente as suas disciplinas; a secretaria pode ver todas.
+- **US07 — Consultar alunos da disciplina (UC12):** Como **professor**, quero **ver os alunos matriculados em cada disciplina minha**, para **saber quem está na turma**.
+  - *Critérios:* o professor não acessa alunos de disciplinas de outro professor.
+
+### 🗂️ Secretaria
+
+- **US08 — Gerenciar usuários (UC04/UC05):** Como **secretaria**, quero **cadastrar, editar e excluir alunos, professores e secretarias**, para **manter os usuários do sistema**.
+  - *Critérios:* o papel é definido no cadastro (não pelo usuário); a matrícula do aluno é gerada automaticamente; não é possível excluir usuários com vínculos (professor com disciplinas, aluno com matrículas) nem a si mesma.
+- **US09 — Gerenciar cursos e disciplinas (UC02/UC03):** Como **secretaria**, quero **cadastrar, editar e excluir cursos e disciplinas (definindo o professor)**, para **manter a oferta acadêmica**.
+  - *Critérios:* não excluir curso com disciplinas, nem disciplina com matrículas ou presente em currículo.
+- **US10 — Gerar o currículo do semestre (UC06):** Como **secretaria**, quero **definir quais disciplinas compõem o currículo de cada semestre**, para **controlar o que os alunos podem cursar**.
+  - *Critérios:* um currículo por semestre; não pode ser alterado após o período ser encerrado.
+- **US11 — Gerenciar o período de matrículas (UC07):** Como **secretaria**, quero **abrir e encerrar o período de matrículas de um semestre**, para **controlar quando os alunos podem se matricular**.
+  - *Critérios (RN06):* ao **encerrar**, disciplinas com pelo menos **3 alunos** ficam **ativas** e as demais são **canceladas** (junto das matrículas); após encerrado, não se matricula/cancela nem se redefine o período.
+- **US12 — Notificação de cobrança (UC13/UC14):** Como **sistema de matrículas**, quero **notificar o sistema de cobrança após a matrícula do aluno**, para **que ele seja cobrado pelas disciplinas do semestre**.
+  - *Critérios (RN07):* a cada matrícula, o serviço de cobrança é notificado com as disciplinas ativas do aluno no semestre.
 
 ---
 
