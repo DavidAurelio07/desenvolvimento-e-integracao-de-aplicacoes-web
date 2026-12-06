@@ -195,4 +195,33 @@ class MatriculaServiceTest {
         assertThrows(RegraNegocioException.class,
                 () -> service.processarFimDoPeriodo(periodo));
     }
+
+    @Test
+    void naoPermiteMatricularAposEncerrado() {
+        PeriodoMatricula encerrado = new PeriodoMatricula();
+        encerrado.setSemestre(semestre);
+        encerrado.setDataInicio(LocalDate.now().minusDays(2));
+        encerrado.setDataFim(LocalDate.now().plusDays(2));
+        encerrado.setEncerrado(true);
+        when(periodoMatriculaRepository.findBySemestre(semestre)).thenReturn(Optional.of(encerrado));
+
+        Disciplina d = disciplina("d1", TipoDisciplina.OBRIGATORIA, 0);
+        assertThrows(RegraNegocioException.class,
+                () -> service.matricular(aluno, d, semestre));
+    }
+
+    @Test
+    void naoPermiteCancelarAposEncerrado() {
+        PeriodoMatricula encerrado = new PeriodoMatricula();
+        encerrado.setSemestre(semestre);
+        encerrado.setDataInicio(LocalDate.now().minusDays(2));
+        encerrado.setDataFim(LocalDate.now().plusDays(2));
+        encerrado.setEncerrado(true);
+        when(periodoMatriculaRepository.findBySemestre(semestre)).thenReturn(Optional.of(encerrado));
+
+        Matricula m = new Matricula();
+        m.setStatus(StatusMatricula.ATIVA);
+        m.setSemestre(semestre);
+        assertThrows(RegraNegocioException.class, () -> service.cancelar(m));
+    }
 }
