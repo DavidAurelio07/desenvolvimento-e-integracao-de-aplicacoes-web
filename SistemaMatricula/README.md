@@ -159,7 +159,15 @@ O sistema segue uma **arquitetura em camadas (MVC)** no back-end, com o front-en
 - **Fluxo de autenticação:** o usuário faz login → o back-end valida a senha (BCrypt) e emite um JWT → o front-end guarda o token e o envia no cabeçalho `Authorization` → o filtro JWT valida e autoriza por papel.
 - **Decisão importante:** o papel do usuário (`ALUNO`, `PROFESSOR`, `SECRETARIA`) fica no token e é checado no servidor, evitando que o cliente eleve o próprio acesso.
 
-Os diagramas UML (casos de uso e classes) estão versionados no repositório.
+### Diagramas UML
+
+| Diagrama de Casos de Uso | Diagrama de Classes |
+| :---: | :---: |
+| <img src="./docs/casos-de-uso.png" alt="Diagrama de Casos de Uso do Sistema de Matrículas" width="420px"> | <img src="./docs/diagrama-de-classes.png" alt="Diagrama de Classes do Sistema de Matrículas" width="300px"> |
+| [Ver em PDF](./casos-de-uso.pdf) | [Ver em PDF](./diagrama-de-classes.pdf) |
+
+> [!NOTE]
+> O **diagrama de classes** representa a modelagem conceitual do domínio. Na implementação final, parte do comportamento foi distribuída para a camada de serviço (ex.: `AutenticacaoService`, `MatriculaService`), seguindo a orientação da disciplina de atualizar os modelos conforme a necessidade do projeto.
 
 ---
 
