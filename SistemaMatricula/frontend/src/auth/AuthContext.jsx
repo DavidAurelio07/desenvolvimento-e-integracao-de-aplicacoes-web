@@ -1,9 +1,10 @@
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { api, salvarToken, removerToken, lerToken } from "../api/client";
 
 const AuthContext = createContext(null);
 
 const USUARIO_KEY = "sm_usuario";
+const AVISO_KEY = "sm_aviso";
 
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(() => {
@@ -36,6 +37,17 @@ export function AuthProvider({ children }) {
     localStorage.removeItem(USUARIO_KEY);
     setUsuario(null);
   }
+
+  // Quando o cliente HTTP detecta 401, encerra a sessao e guarda o aviso
+  // para a tela de login exibir.
+  useEffect(() => {
+    function aoExpirar() {
+      localStorage.setItem(AVISO_KEY, "Sessão expirada. Entre novamente.");
+      logout();
+    }
+    window.addEventListener("sessao-expirada", aoExpirar);
+    return () => window.removeEventListener("sessao-expirada", aoExpirar);
+  }, []);
 
   const valor = useMemo(
     () => ({ usuario, login, logout, autenticado: !!usuario }),

@@ -9,6 +9,7 @@ import org.springframework.lang.NonNull;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -41,11 +42,16 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             if (jwtService.tokenValido(token)) {
                 String login = jwtService.extrairLogin(token);
                 if (SecurityContextHolder.getContext().getAuthentication() == null) {
-                    UserDetails userDetails = usuarioDetailsService.loadUserByUsername(login);
-                    UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
-                            userDetails, null, userDetails.getAuthorities());
-                    auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    SecurityContextHolder.getContext().setAuthentication(auth);
+                    try {
+                        UserDetails userDetails = usuarioDetailsService.loadUserByUsername(login);
+                        UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
+                                userDetails, null, userDetails.getAuthorities());
+                        auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                        SecurityContextHolder.getContext().setAuthentication(auth);
+                    } catch (UsernameNotFoundException e) {
+                        // Token valido, mas o usuario nao existe mais: trata como nao autenticado.
+                        SecurityContextHolder.clearContext();
+                    }
                 }
             }
         }

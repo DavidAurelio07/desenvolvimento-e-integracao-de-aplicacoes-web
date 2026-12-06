@@ -16,6 +16,11 @@ export default function Login() {
   const [login, setLogin] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState("");
+  const [aviso, setAviso] = useState(() => {
+    const msg = localStorage.getItem("sm_aviso");
+    if (msg) localStorage.removeItem("sm_aviso");
+    return msg || "";
+  });
   const [carregando, setCarregando] = useState(false);
   const { login: autenticar } = useAuth();
   const navigate = useNavigate();
@@ -23,6 +28,7 @@ export default function Login() {
   async function enviar(e) {
     e.preventDefault();
     setErro("");
+    setAviso("");
     setCarregando(true);
     try {
       await autenticar(login, senha);
@@ -55,6 +61,12 @@ export default function Login() {
         <form className="login-form" onSubmit={enviar}>
           <h1>Entrar</h1>
           <p className="login-sub">Use o login e a senha da sua universidade.</p>
+
+          {aviso && (
+            <p className="aviso-ok" role="status">
+              {aviso}
+            </p>
+          )}
 
           <label>
             Login

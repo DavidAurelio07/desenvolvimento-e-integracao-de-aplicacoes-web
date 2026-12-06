@@ -28,6 +28,14 @@ async function request(metodo, caminho, corpo) {
     body: corpo !== undefined ? JSON.stringify(corpo) : undefined,
   });
 
+  // Sessao expirada/invalida: token ausente ou nao aceito pelo servidor.
+  // Em rotas que nao sejam o login, limpa a sessao e avisa a aplicacao.
+  if (resposta.status === 401 && !caminho.startsWith("/api/auth/")) {
+    removerToken();
+    window.dispatchEvent(new Event("sessao-expirada"));
+    throw new Error("Sessão expirada. Entre novamente.");
+  }
+
   if (resposta.status === 204) {
     return null;
   }

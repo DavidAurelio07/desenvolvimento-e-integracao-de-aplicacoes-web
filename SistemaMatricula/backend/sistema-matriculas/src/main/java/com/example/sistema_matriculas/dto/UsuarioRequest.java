@@ -12,7 +12,7 @@ public record UsuarioRequest(
         @NotBlank(message = "O nome e obrigatorio") String nome,
         @NotBlank(message = "O login e obrigatorio") String login,
         @NotBlank(message = "A senha e obrigatoria")
-        @Size(min = 4, message = "A senha deve ter ao menos 4 caracteres") String senha,
+        @Size(min = 6, message = "A senha deve ter ao menos 6 caracteres") String senha,
         @NotBlank(message = "O papel e obrigatorio (ALUNO, PROFESSOR ou SECRETARIA)") String papel,
         String cursoId) {
 }
